@@ -58,7 +58,7 @@
         "categories": ["Customer Database", "Employee Records", "Financial Documents", "Email Archives", "Source Code"]
     },
     "reverseshell": {
-        "attackerIP": "185.247.71.42",
+        "attackerIP": "203.0.113.42",
         "country": "RU",
         "cve": "CVE-2026-21412",
         "victimUser": "j.martin",

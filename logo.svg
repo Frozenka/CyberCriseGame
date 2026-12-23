@@ -1,60 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0a0e14"/>
-      <stop offset="100%" stop-color="#111820"/>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.75">
+      <stop offset="0%" stop-color="#121a26"/>
+      <stop offset="100%" stop-color="#080b11"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5cd0ff"/>
+      <stop offset="52%" stop-color="#39ff14"/>
+      <stop offset="100%" stop-color="#5cd0ff"/>
     </linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#4cc2ff"/>
-      <stop offset="50%" stop-color="#39ff14"/>
-      <stop offset="100%" stop-color="#4cc2ff"/>
+    <linearGradient id="face" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#5cd0ff" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#2bb0e6" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#39ff14" stop-opacity="0.04"/>
     </linearGradient>
-    <linearGradient id="shield" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#4cc2ff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#39ff14" stop-opacity="0.05"/>
+    <linearGradient id="key" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#8affce"/>
+      <stop offset="100%" stop-color="#39ff14"/>
     </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
 
-  <!-- Background circle -->
-  <circle cx="256" cy="256" r="250" fill="url(#bg)" stroke="#1e2a3a" stroke-width="2"/>
+  <!-- Badge -->
+  <circle cx="256" cy="256" r="250" fill="url(#bg)" stroke="#1d2a3c" stroke-width="2"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#5cd0ff" stroke-width="1" opacity="0.12"/>
 
-  <!-- Outer ring -->
-  <circle cx="256" cy="256" r="220" fill="none" stroke="url(#ring)" stroke-width="2" stroke-dasharray="8 4" opacity="0.4"/>
+  <!-- Alert pulse arcs (crisis cue) -->
+  <path d="M150 150 A150 150 0 0 1 362 150" fill="none" stroke="#39ff14" stroke-width="2" stroke-linecap="round" opacity="0.18"/>
+  <path d="M132 168 A170 170 0 0 1 380 168" fill="none" stroke="#5cd0ff" stroke-width="1.5" stroke-linecap="round" opacity="0.1"/>
 
-  <!-- Shield shape -->
-  <path d="M256 80 L380 140 L380 280 Q380 380 256 440 Q132 380 132 280 L132 140 Z" fill="url(#shield)" stroke="url(#ring)" stroke-width="2.5" filter="url(#glow)"/>
+  <!-- Shield -->
+  <path d="M256 70 L372 124 Q378 127 378 134 L378 268 Q378 372 262 436 Q258 438 256 438 Q254 438 250 436 Q134 372 134 268 L134 134 Q134 127 140 124 Z"
+        fill="url(#face)" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M256 98 L354 143 L354 266 Q354 352 256 408 Q158 352 158 266 L158 143 Z"
+        fill="none" stroke="#5cd0ff" stroke-width="1" opacity="0.22"/>
 
-  <!-- Inner shield accent -->
-  <path d="M256 110 L360 160 L360 275 Q360 360 256 415 Q152 360 152 275 L152 160 Z" fill="none" stroke="#4cc2ff" stroke-width="0.5" opacity="0.3"/>
+  <!-- Keyhole -->
+  <circle cx="256" cy="212" r="30" fill="none" stroke="url(#key)" stroke-width="10" filter="url(#glow)"/>
+  <path d="M244 236 L268 236 L274 290 L238 290 Z" fill="url(#key)" filter="url(#glow)"/>
 
-  <!-- Lock icon (keyhole) -->
-  <circle cx="256" cy="230" r="30" fill="none" stroke="#39ff14" stroke-width="3" filter="url(#glow)"/>
-  <rect x="244" y="248" width="24" height="35" rx="4" fill="#39ff14" opacity="0.8" filter="url(#glow)"/>
-
-  <!-- Binary decoration left -->
-  <text x="155" y="200" font-family="monospace" font-size="10" fill="#4cc2ff" opacity="0.15">01101</text>
-  <text x="150" y="215" font-family="monospace" font-size="10" fill="#4cc2ff" opacity="0.1">10010</text>
-  <text x="155" y="230" font-family="monospace" font-size="10" fill="#4cc2ff" opacity="0.15">01110</text>
-
-  <!-- Binary decoration right -->
-  <text x="337" y="200" font-family="monospace" font-size="10" fill="#4cc2ff" opacity="0.15">11001</text>
-  <text x="342" y="215" font-family="monospace" font-size="10" fill="#4cc2ff" opacity="0.1">00110</text>
-  <text x="337" y="230" font-family="monospace" font-size="10" fill="#4cc2ff" opacity="0.15">10101</text>
-
-  <!-- CCG text -->
-  <text x="256" y="345" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="72" font-weight="700" fill="#ffffff" letter-spacing="12" filter="url(#glow)">CCG</text>
-
-  <!-- Subtitle -->
-  <text x="256" y="372" text-anchor="middle" font-family="monospace" font-size="11" fill="#4cc2ff" letter-spacing="2" opacity="0.8">CYBER CRISE GAME</text>
-
-  <!-- Scan lines decoration -->
-  <line x1="190" y1="386" x2="322" y2="386" stroke="#39ff14" stroke-width="0.5" opacity="0.3"/>
-  <line x1="206" y1="394" x2="306" y2="394" stroke="#4cc2ff" stroke-width="0.5" opacity="0.2"/>
+  <!-- Wordmark -->
+  <text x="256" y="356" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="78" font-weight="800" fill="#ffffff" letter-spacing="10" filter="url(#glow)">CCG</text>
+  <text x="256" y="388" text-anchor="middle" font-family="monospace" font-size="13" fill="#5cd0ff" letter-spacing="5" opacity="0.85">CYBER&#160;CRISE&#160;GAME</text>
 </svg>
