@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>CCG - Admin Panel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e14;--card:#111820;--border:#1e2a3a;--accent:#4cc2ff;
+  --accent2:#39ff14;--red:#ff3333;--purple:#e040fb;--orange:#ff9100;
+  --text:#c8ccd4;--muted:#5c6370;--input-bg:#0d1219;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:14px;line-height:1.6;
+  min-height:100vh;
+}
+
+.container{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+
+/* Header */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0;margin-bottom:32px;
+  border-bottom:1px solid var(--border);
+}
+.header h1{font-size:20px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px}
+.header h1 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.header .actions{display:flex;gap:8px}
+
+/* Buttons */
+.btn{
+  font-family:inherit;font-size:13px;font-weight:600;
+  padding:8px 20px;border-radius:6px;border:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:all .15s;
+}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{background:#3ab0e8;transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(255,51,51,.3)}
+.btn-danger:hover{background:rgba(255,51,51,.1);border-color:var(--red)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-add{
+  background:rgba(57,255,20,.08);color:var(--accent2);
+  border:1px dashed rgba(57,255,20,.3);width:100%;
+  justify-content:center;padding:10px;margin-top:8px;
+}
+.btn-add:hover{background:rgba(57,255,20,.15)}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--accent2);color:#000;
+  padding:12px 24px;border-radius:8px;font-weight:600;font-size:13px;
+  transform:translateY(100px);opacity:0;transition:all .3s;
+  box-shadow:0 4px 20px rgba(57,255,20,.3);
+}
+#toast.show{transform:translateY(0);opacity:1}
+
+/* Sections */
+.section{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:20px;overflow:hidden;
+}
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  cursor:pointer;user-select:none;
+}
+.section-header h2{
+  font-size:14px;font-weight:600;color:#fff;
+  display:flex;align-items:center;gap:10px;
+}
+.section-header .badge{
+  font-size:10px;padding:2px 8px;border-radius:10px;
+  font-weight:700;letter-spacing:.5px;
+}
+.badge-blue{background:rgba(76,194,255,.15);color:var(--accent)}
+.badge-green{background:rgba(57,255,20,.15);color:var(--accent2)}
+.badge-red{background:rgba(255,51,51,.15);color:var(--red)}
+.badge-purple{background:rgba(224,64,251,.15);color:var(--purple)}
+.badge-orange{background:rgba(255,145,0,.15);color:var(--orange)}
+.section-header .chevron{
+  color:var(--muted);transition:transform .2s;font-size:18px;
+}
+.section-header.collapsed .chevron{transform:rotate(-90deg)}
+.section-body{padding:20px}
+.section-header.collapsed+.section-body{display:none}
+
+/* Form */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-row.four{grid-template-columns:1fr 1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{
+  background:var(--input-bg);border:1px solid var(--border);
+  border-radius:6px;padding:8px 12px;color:#fff;
+  font-family:inherit;font-size:13px;
+  transition:border-color .15s;
+}
+.form-group input:focus,.form-group textarea:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(76,194,255,.1);
+}
+.form-group input::placeholder{color:var(--muted)}
+.form-group textarea{resize:vertical;min-height:60px;font-family:'JetBrains Mono',monospace;font-size:12px}
+
+/* User table */
+.user-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.user-table th{
+  text-align:left;padding:8px 10px;
+  font-size:10px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:1px solid var(--border);
+}
+.user-table td{padding:6px 10px;border-bottom:1px solid rgba(30,42,58,.5)}
+.user-table td input{
+  background:transparent;border:1px solid transparent;
+  color:var(--text);font-family:inherit;font-size:12px;
+  padding:4px 6px;border-radius:4px;width:100%;
+}
+.user-table td input:focus{
+  border-color:var(--accent);background:var(--input-bg);outline:none;
+}
+.user-table tr:hover td input{border-color:var(--border)}
+.user-table .del-row{
+  color:var(--red);cursor:pointer;opacity:.3;
+  transition:opacity .15s;border:none;background:none;font-size:14px;
+}
+.user-table .del-row:hover{opacity:1}
+
+/* Server table */
+.srv-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.srv-table th{
+  text-align:left;padding:8px 10px;
+  font-size:10px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:1px solid var(--border);
+}
+.srv-table td{padding:6px 10px;border-bottom:1px solid rgba(30,42,58,.5)}
+.srv-table td input{
+  background:transparent;border:1px solid transparent;
+  color:var(--text);font-family:inherit;font-size:12px;
+  padding:4px 6px;border-radius:4px;width:100%;
+}
+.srv-table td input:focus{
+  border-color:var(--accent);background:var(--input-bg);outline:none;
+}
+.srv-table tr:hover td input{border-color:var(--border)}
+.srv-table .del-row{
+  color:var(--red);cursor:pointer;opacity:.3;
+  transition:opacity .15s;border:none;background:none;font-size:14px;
+}
+.srv-table .del-row:hover{opacity:1}
+
+/* Scenario links */
+.scenario-links{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:12px;margin-top:16px;
+}
+.scenario-link{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;border-radius:8px;
+  background:var(--input-bg);border:1px solid var(--border);
+  text-decoration:none;color:var(--text);
+  transition:all .15s;
+}
+.scenario-link:hover{border-color:var(--accent);transform:translateY(-2px)}
+.scenario-link .sl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.scenario-link .sl-info{flex:1}
+.scenario-link .sl-name{font-weight:600;color:#fff;font-size:13px}
+.scenario-link .sl-url{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* Preview */
+.preview-box{
+  background:var(--input-bg);border:1px solid var(--border);
+  border-radius:8px;padding:16px;margin-top:12px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--muted);white-space:pre-wrap;max-height:300px;overflow-y:auto;
+}
+
+@media(max-width:768px){
+  .form-row,.form-row.three,.form-row.four{grid-template-columns:1fr}
+  .header{flex-direction:column;gap:12px;align-items:flex-start}
+  .scenario-links{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+  <h1><span class="dot"></span> CyberCriseGame - Configuration</h1>
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="loadConfig()">Recharger</button>
+    <button class="btn btn-primary" onclick="saveConfig()">Sauvegarder</button>
+  </div>
+</div>
+
+<!-- SCENARIO LINKS -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>URLs des scenarios <span class="badge badge-blue">ACCES</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Choisissez les codes d'acces pour chaque scenario. Le domaine est defini par l'installateur.</p>
+    <div id="url-fields"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-danger btn-sm" onclick="regenUrls()">Regenerer aleatoirement</button>
+      <span style="font-size:11px;color:var(--muted);align-self:center">Les anciennes URLs cesseront de fonctionner a la prochaine sauvegarde</span>
+    </div>
+    <div id="url-links" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- GLOBAL -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>Informations globales <span class="badge badge-green">GLOBAL</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nom de l'entreprise</label>
+        <input type="text" id="g-company" placeholder="ACME Corp">
+      </div>
+      <div class="form-group">
+        <label>Secteur d'activite</label>
+        <input type="text" id="g-industry" placeholder="Manufacturing">
+      </div>
+    </div>
+    <div class="form-row three">
+      <div class="form-group">
+        <label>Domaine AD (FQDN)</label>
+        <input type="text" id="g-domain" placeholder="corp.local">
+      </div>
+      <div class="form-group">
+        <label>Domaine court (NetBIOS)</label>
+        <input type="text" id="g-domain-short" placeholder="CORP">
+      </div>
+      <div class="form-group">
+        <label>Plage reseau</label>
+        <input type="text" id="g-network" placeholder="10.0.0.0/24">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nom de l'EDR</label>
+        <input type="text" id="g-edr" placeholder="Microsoft Defender for Endpoint">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USERS -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>Utilisateurs <span class="badge badge-purple">PERSONNAGES</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <table class="user-table" id="user-table">
+      <thead>
+        <tr>
+          <th>Nom complet</th>
+          <th>Login</th>
+          <th>Email</th>
+          <th>Poste / Role</th>
+          <th>Service</th>
+          <th>Salaire</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="user-tbody"></tbody>
+    </table>
+    <button class="btn btn-add btn-sm" onclick="addUserRow()">+ Ajouter un utilisateur</button>
+  </div>
+</div>
+
+<!-- INFRASTRUCTURE -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>Infrastructure <span class="badge badge-orange">SERVEURS</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <table class="srv-table" id="srv-table">
+      <thead>
+        <tr>
+          <th>Hostname</th>
+          <th>IP</th>
+          <th>Role</th>
+          <th>OS</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="srv-tbody"></tbody>
+    </table>
+    <button class="btn btn-add btn-sm" onclick="addSrvRow()">+ Ajouter un serveur</button>
+    <h3 style="margin-top:20px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Postes de travail</h3>
+    <div class="form-group">
+      <label>Noms des postes (separes par des virgules)</label>
+      <input type="text" id="g-workstations" placeholder="WS-PC001, WS-PC002, WS-PC003, WS-PC004">
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO: RANSOMWARE -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>Ransomware LockBit 3.0 <span class="badge badge-red">SCENARIO 1</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <div class="form-row three">
+      <div class="form-group">
+        <label>Groupe attaquant</label>
+        <input type="text" id="s1-group" placeholder="LockBit 3.0">
+      </div>
+      <div class="form-group">
+        <label>Fichiers chiffres</label>
+        <input type="number" id="s1-files" placeholder="24891">
+      </div>
+      <div class="form-group">
+        <label>Montant rancon (BTC)</label>
+        <input type="text" id="s1-ransom" placeholder="2.8 BTC">
+      </div>
+    </div>
+    <div class="form-row three">
+      <div class="form-group">
+        <label>Delai avant publication (heures)</label>
+        <input type="number" id="s1-deadline" placeholder="72">
+      </div>
+      <div class="form-group">
+        <label>Timer exercice (minutes)</label>
+        <input type="number" id="s1-timer-min" placeholder="Vide = utiliser heures">
+      </div>
+      <div class="form-group">
+        <label>Extension fichiers chiffres</label>
+        <input type="text" id="s1-ext" placeholder=".lockbit3">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO: DARK WEB -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>Dark Web Data Leak <span class="badge badge-purple">SCENARIO 2</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <div class="form-row three">
+      <div class="form-group">
+        <label>Groupe attaquant</label>
+        <input type="text" id="s2-group" placeholder="ShinyHunters">
+      </div>
+      <div class="form-group">
+        <label>Volume de donnees</label>
+        <input type="text" id="s2-datasize" placeholder="890 GB">
+      </div>
+      <div class="form-group">
+        <label>Nombre de records</label>
+        <input type="text" id="s2-records" placeholder="12.4M">
+      </div>
+    </div>
+    <div class="form-row three">
+      <div class="form-group">
+        <label>Prix demande</label>
+        <input type="text" id="s2-price" placeholder="$85,000 XMR">
+      </div>
+      <div class="form-group">
+        <label>Date limite publication</label>
+        <input type="text" id="s2-deadline" placeholder="October 14, 2026">
+      </div>
+      <div class="form-group">
+        <label>CVE exploite</label>
+        <input type="text" id="s2-cve" placeholder="CVE-2026-1847">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Donnees leakees (categories, separees par virgule)</label>
+      <input type="text" id="s2-categories" placeholder="Customer Database, Employee Records, Financial Documents, Email Archives, Source Code">
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO: REVERSE SHELL -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>Reverse Shell - PC Victime <span class="badge badge-orange">SCENARIO 3</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <div class="form-row three">
+      <div class="form-group">
+        <label>IP attaquant</label>
+        <input type="text" id="s3-attackerip" placeholder="185.247.71.42">
+      </div>
+      <div class="form-group">
+        <label>Pays attaquant</label>
+        <input type="text" id="s3-country" placeholder="RU">
+      </div>
+      <div class="form-group">
+        <label>CVE exploite</label>
+        <input type="text" id="s3-cve" placeholder="CVE-2026-21412">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Utilisateur compromis (login)</label>
+        <input type="text" id="s3-victim-user" placeholder="j.martin">
+      </div>
+      <div class="form-group">
+        <label>Poste compromis</label>
+        <input type="text" id="s3-victim-pc" placeholder="WS-PC003">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Fichiers sensibles a afficher sur le bureau (separes par virgule)</label>
+      <input type="text" id="s3-files" placeholder="Budget_2027.xlsx, Passwords.txt, Contrat_Confidentiel.pdf, RIB_Entreprise.pdf">
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO: AD FAILURE -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>Panne Active Directory <span class="badge badge-blue">SCENARIO 4</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Utilisateur sur l'ecran de login</label>
+        <input type="text" id="s4-login-user" placeholder="admin.svc">
+      </div>
+      <div class="form-group">
+        <label>Nom du DC principal</label>
+        <input type="text" id="s4-dc" placeholder="DC01">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Services affiches en erreur (separes par virgule)</label>
+      <input type="text" id="s4-services" placeholder="DNS, Group Policy, Netlogon, Exchange, SQL Server, Veeam, DHCP, Certificate Services">
+    </div>
+  </div>
+</div>
+
+<!-- JSON PREVIEW -->
+<div class="section">
+  <div class="section-header" onclick="toggle(this)">
+    <h2>JSON Preview <span class="badge badge-green">DEBUG</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="section-body">
+    <button class="btn btn-secondary btn-sm" onclick="showPreview()" style="margin-bottom:8px">Generer le JSON</button>
+    <div class="preview-box" id="json-preview">Cliquez sur "Generer le JSON" pour voir l'apercu</div>
+  </div>
+</div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API='/api/config';
+// Base URL for scenario access - change this to match your domain
+const DOMAIN='example.com';
+
+const DEFAULT_USERS=[
+  {name:'Jean Martin',login:'j.martin',email:'j.martin@corp.local',role:'CFO',dept:'Finance',salary:'95,000'},
+  {name:'Sophie Dupont',login:'s.dupont',email:'s.dupont@corp.local',role:'HR Director',dept:'HR',salary:'82,000'},
+  {name:'Alexandre Bernard',login:'a.bernard',email:'a.bernard@corp.local',role:'CTO',dept:'IT',salary:'105,000'},
+  {name:'Marie Lefevre',login:'m.lefevre',email:'m.lefevre@corp.local',role:'Accountant',dept:'Finance',salary:'52,000'},
+  {name:'Thomas Moreau',login:'t.moreau',email:'t.moreau@corp.local',role:'Sys Admin',dept:'IT',salary:'58,000'},
+  {name:'Julie Rousseau',login:'j.rousseau',email:'j.rousseau@corp.local',role:'Sales Manager',dept:'Sales',salary:'68,000'}
+];
+
+const DEFAULT_SERVERS=[
+  {hostname:'SRV-DC01',ip:'10.0.0.25',role:'Domain Controller',os:'Windows Server 2022'},
+  {hostname:'SRV-DC02',ip:'10.0.0.26',role:'Domain Controller',os:'Windows Server 2022'},
+  {hostname:'SRV-FS01',ip:'10.0.0.30',role:'File Server',os:'Windows Server 2022'},
+  {hostname:'SRV-SQL01',ip:'10.0.0.35',role:'SQL Server',os:'Windows Server 2022'},
+  {hostname:'SRV-EXCH01',ip:'10.0.0.40',role:'Exchange Server',os:'Windows Server 2019'},
+  {hostname:'SRV-WEB01',ip:'10.0.0.45',role:'Web Server',os:'Windows Server 2022'}
+];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function toggle(el){el.classList.toggle('collapsed')}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// User table
+function addUserRow(u){
+  u=u||{name:'',login:'',email:'',role:'',dept:'',salary:''};
+  const tbody=document.getElementById('user-tbody');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td><input type="text" value="${esc(u.name)}" placeholder="Nom Prenom"></td>
+    <td><input type="text" value="${esc(u.login)}" placeholder="login"></td>
+    <td><input type="text" value="${esc(u.email)}" placeholder="email@domain"></td>
+    <td><input type="text" value="${esc(u.role)}" placeholder="Poste"></td>
+    <td><input type="text" value="${esc(u.dept)}" placeholder="Service"></td>
+    <td><input type="text" value="${esc(u.salary)}" placeholder="55,000"></td>
+    <td><button class="del-row" onclick="this.closest('tr').remove()">&times;</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+// Server table
+function addSrvRow(s){
+  s=s||{hostname:'',ip:'',role:'',os:'Windows Server 2022'};
+  const tbody=document.getElementById('srv-tbody');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td><input type="text" value="${esc(s.hostname)}" placeholder="SRV-XXX"></td>
+    <td><input type="text" value="${esc(s.ip)}" placeholder="10.0.0.x"></td>
+    <td><input type="text" value="${esc(s.role)}" placeholder="Role"></td>
+    <td><input type="text" value="${esc(s.os)}" placeholder="OS"></td>
+    <td><button class="del-row" onclick="this.closest('tr').remove()">&times;</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function getUsers(){
+  const rows=document.querySelectorAll('#user-tbody tr');
+  return Array.from(rows).map(r=>{
+    const inputs=r.querySelectorAll('input');
+    return{
+      name:inputs[0].value,login:inputs[1].value,email:inputs[2].value,
+      role:inputs[3].value,dept:inputs[4].value,salary:inputs[5].value
+    };
+  }).filter(u=>u.name||u.login);
+}
+
+function getServers(){
+  const rows=document.querySelectorAll('#srv-tbody tr');
+  return Array.from(rows).map(r=>{
+    const inputs=r.querySelectorAll('input');
+    return{
+      hostname:inputs[0].value,ip:inputs[1].value,
+      role:inputs[2].value,os:inputs[3].value
+    };
+  }).filter(s=>s.hostname||s.ip);
+}
+
+function buildConfig(){
+  const v=id=>document.getElementById(id).value;
+  return{
+    global:{
+      company:v('g-company')||'ACME Corp',
+      industry:v('g-industry')||'Manufacturing',
+      domain:v('g-domain')||'corp.local',
+      domainShort:v('g-domain-short')||'CORP',
+      network:v('g-network')||'10.0.0.0/24',
+      edrName:v('g-edr')||'Microsoft Defender for Endpoint'
+    },
+    users:getUsers(),
+    servers:getServers(),
+    workstations:(v('g-workstations')||'WS-PC001,WS-PC002,WS-PC003').split(',').map(s=>s.trim()).filter(Boolean),
+    ransomware:{
+      group:v('s1-group')||'LockBit 3.0',
+      filesEncrypted:parseInt(v('s1-files'))||24891,
+      ransom:v('s1-ransom')||'2.8 BTC',
+      deadlineHours:parseInt(v('s1-deadline'))||72,
+      timerMinutes:v('s1-timer-min')?parseInt(v('s1-timer-min')):null,
+      extension:v('s1-ext')||'.lockbit3'
+    },
+    darkweb:{
+      group:v('s2-group')||'ShinyHunters',
+      dataSize:v('s2-datasize')||'890 GB',
+      records:v('s2-records')||'12.4M',
+      price:v('s2-price')||'$85,000 XMR',
+      deadline:v('s2-deadline')||'October 14, 2026',
+      cve:v('s2-cve')||'CVE-2026-1847',
+      categories:(v('s2-categories')||'Customer Database,Employee Records,Financial Documents,Email Archives,Source Code').split(',').map(s=>s.trim()).filter(Boolean)
+    },
+    reverseshell:{
+      attackerIP:v('s3-attackerip')||'185.247.71.42',
+      country:v('s3-country')||'RU',
+      cve:v('s3-cve')||'CVE-2026-21412',
+      victimUser:v('s3-victim-user')||'j.martin',
+      victimPC:v('s3-victim-pc')||'WS-PC003',
+      desktopFiles:(v('s3-files')||'Budget_2027.xlsx,Passwords.txt,Contrat_Confidentiel.pdf').split(',').map(s=>s.trim()).filter(Boolean)
+    },
+    adfailure:{
+      loginUser:v('s4-login-user')||'admin.svc',
+      dcName:v('s4-dc')||'DC01',
+      services:(v('s4-services')||'DNS,Group Policy,Netlogon,Exchange,SQL Server,Veeam,DHCP,Certificate Services').split(',').map(s=>s.trim()).filter(Boolean)
+    },
+    urls:getUrlFields()||undefined
+  };
+}
+
+function populateForm(cfg){
+  if(!cfg||!cfg.global)return;
+  const s=(id,val)=>{document.getElementById(id).value=val??''};
+
+  s('g-company',cfg.global.company);
+  s('g-industry',cfg.global.industry);
+  s('g-domain',cfg.global.domain);
+  s('g-domain-short',cfg.global.domainShort);
+  s('g-network',cfg.global.network);
+  s('g-edr',cfg.global.edrName);
+
+  document.getElementById('user-tbody').innerHTML='';
+  (cfg.users||[]).forEach(u=>addUserRow(u));
+
+  document.getElementById('srv-tbody').innerHTML='';
+  (cfg.servers||[]).forEach(s=>addSrvRow(s));
+
+  s('g-workstations',(cfg.workstations||[]).join(', '));
+
+  if(cfg.ransomware){
+    s('s1-group',cfg.ransomware.group);
+    s('s1-files',cfg.ransomware.filesEncrypted);
+    s('s1-ransom',cfg.ransomware.ransom);
+    s('s1-deadline',cfg.ransomware.deadlineHours);
+    s('s1-timer-min',cfg.ransomware.timerMinutes);
+    s('s1-ext',cfg.ransomware.extension);
+  }
+  if(cfg.darkweb){
+    s('s2-group',cfg.darkweb.group);
+    s('s2-datasize',cfg.darkweb.dataSize);
+    s('s2-records',cfg.darkweb.records);
+    s('s2-price',cfg.darkweb.price);
+    s('s2-deadline',cfg.darkweb.deadline);
+    s('s2-cve',cfg.darkweb.cve);
+    s('s2-categories',(cfg.darkweb.categories||[]).join(', '));
+  }
+  if(cfg.reverseshell){
+    s('s3-attackerip',cfg.reverseshell.attackerIP);
+    s('s3-country',cfg.reverseshell.country);
+    s('s3-cve',cfg.reverseshell.cve);
+    s('s3-victim-user',cfg.reverseshell.victimUser);
+    s('s3-victim-pc',cfg.reverseshell.victimPC);
+    s('s3-files',(cfg.reverseshell.desktopFiles||[]).join(', '));
+  }
+  if(cfg.adfailure){
+    s('s4-login-user',cfg.adfailure.loginUser);
+    s('s4-dc',cfg.adfailure.dcName);
+    s('s4-services',(cfg.adfailure.services||[]).join(', '));
+  }
+}
+
+function showPreview(){
+  document.getElementById('json-preview').textContent=JSON.stringify(buildConfig(),null,2);
+}
+
+const BASE='https://'+DOMAIN+'/';
+const URL_META={
+  ransomware:{name:'Ransomware LockBit 3.0',color:'#ff3333'},
+  darkweb:{name:'Dark Web Data Leak',color:'#e040fb'},
+  reverseshell:{name:'Reverse Shell - PC Victime',color:'#ff9100'},
+  adfailure:{name:'Panne Active Directory',color:'#4cc2ff'},
+  random:{name:'Scenario aleatoire',color:'#39ff14'}
+};
+
+function renderUrlFields(urls){
+  const el=document.getElementById('url-fields');
+  el.innerHTML='';
+  const keys=['ransomware','darkweb','reverseshell','adfailure','random'];
+  keys.forEach(key=>{
+    const m=URL_META[key]||{name:key,color:'#888'};
+    const val=(urls&&urls[key])||'';
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:8px';
+    row.innerHTML='<div class="sl-dot" style="background:'+m.color+';width:10px;height:10px;border-radius:50%;flex-shrink:0"></div>'
+      +'<label style="font-size:12px;font-weight:600;color:#fff;width:200px;flex-shrink:0">'+m.name+'</label>'
+      +'<span style="font-size:12px;color:var(--muted);flex-shrink:0">'+DOMAIN+'/</span>'
+      +'<input type="text" id="url-'+key+'" value="'+esc(val)+'" maxlength="32" placeholder="code" style="background:var(--input-bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:#fff;font-family:JetBrains Mono,monospace;font-size:13px;width:120px">';
+    el.appendChild(row);
+  });
+  renderUrlLinks(urls);
+}
+
+function renderUrlLinks(urls){
+  const el=document.getElementById('url-links');
+  if(!urls||!Object.keys(urls).length){el.innerHTML='';return;}
+  let h='<div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;font-weight:600">Liens actuels</div><div class="scenario-links">';
+  for(const[key,code]of Object.entries(urls)){
+    if(!code)continue;
+    const m=URL_META[key]||{name:key,color:'#888'};
+    const url=esc(BASE+code);
+    h+='<a class="scenario-link" href="'+url+'" target="_blank"><div class="sl-dot" style="background:'+m.color+'"></div><div class="sl-info"><div class="sl-name">'+m.name+'</div><div class="sl-url">'+url+'</div></div></a>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function getUrlFields(){
+  const keys=['ransomware','darkweb','reverseshell','adfailure','random'];
+  const urls={};
+  keys.forEach(key=>{
+    const inp=document.getElementById('url-'+key);
+    if(inp&&inp.value.trim()) urls[key]=inp.value.trim();
+  });
+  return Object.keys(urls).length?urls:null;
+}
+
+async function saveConfig(){
+  try{
+    const cfg=buildConfig();
+    const res=await fetch(API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(cfg)
+    });
+    const data=await res.json();
+    if(data.status==='ok'){
+      toast('Configuration sauvegardee - '+data.saved);
+      if(data.urls) renderUrlFields(data.urls);
+    }else{
+      toast('Erreur: '+(data.error||'Unknown'));
+    }
+  }catch(e){
+    toast('Erreur de connexion: '+e.message);
+  }
+}
+
+function regenUrls(){
+  if(!confirm('Regenerer toutes les URLs aleatoirement ? Les anciennes ne fonctionneront plus.')) return;
+  const chars='abcdefghjkmnpqrstuvwxyz23456789';
+  const gen=()=>{let s='';for(let i=0;i<4;i++)s+=chars[crypto.getRandomValues(new Uint32Array(1))[0]%chars.length];return s;};
+  ['ransomware','darkweb','reverseshell','adfailure','random'].forEach(k=>{
+    const inp=document.getElementById('url-'+k);
+    if(inp) inp.value=gen();
+  });
+  toast('URLs regenerees - cliquez Sauvegarder pour appliquer');
+}
+
+async function loadConfig(){
+  try{
+    const res=await fetch(API);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const cfg=await res.json();
+    if(cfg&&cfg.global){
+      populateForm(cfg);
+      renderUrlFields(cfg.urls);
+      toast('Configuration chargee');
+    }else{
+      loadDefaults();
+      toast('Aucune configuration trouvee - valeurs par defaut chargees');
+    }
+  }catch(e){
+    toast('Chargement impossible ('+e.message+') - ne sauvegardez pas, rechargez la page');
+  }
+}
+
+function loadDefaults(){
+  document.getElementById('user-tbody').innerHTML='';
+  document.getElementById('srv-tbody').innerHTML='';
+  renderUrlFields({});
+  DEFAULT_USERS.forEach(u=>addUserRow(u));
+  DEFAULT_SERVERS.forEach(s=>addSrvRow(s));
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  loadConfig();
+});
+</script>
+</body>
+</html>

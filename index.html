@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>Windows Update</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Segoe+UI:wght@400;600&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{color-scheme:dark}
+  html,body{height:100%}
+
+  body{
+    background:#000;
+    color:#ccc;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    line-height:1.6;
+    overflow:hidden;
+    user-select:none;
+    cursor:default;
+  }
+
+  ::selection{background:#39ff14;color:#000}
+  ::-webkit-scrollbar{width:5px}
+  ::-webkit-scrollbar-track{background:#000}
+  ::-webkit-scrollbar-thumb{background:#222;border-radius:3px}
+
+  /* ── STEP 1: FAKE WINDOWS ERROR ── */
+  #launcher{
+    position:fixed;inset:0;z-index:100;
+    background:linear-gradient(160deg,#04395e 0%,#1b6ca8 35%,#2980b9 50%,#1a5276 75%,#0b3d5e 100%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Segoe UI','Segoe UI Variable',system-ui,-apple-system,sans-serif;
+    cursor:default;
+  }
+  .wu-toast{
+    width:360px;max-width:94vw;
+    background:#fff;border-radius:8px;
+    box-shadow:0 4px 24px rgba(0,0,0,.18),0 1px 4px rgba(0,0,0,.08);
+    animation:win-in .3s ease-out;overflow:hidden;
+  }
+  @keyframes win-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .wu-hdr{padding:12px 8px 0 14px;display:flex;align-items:center}
+  .wu-hdr-left{display:flex;align-items:center;gap:7px;flex:1}
+  .wu-hdr-left span{font-size:12px;color:#888;font-weight:400}
+  .wu-hdr-right{display:flex;align-items:center}
+  .wu-hx{
+    width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+    background:none;border:none;color:#999;font-size:14px;cursor:pointer;border-radius:4px;
+  }
+  .wu-hx:hover{background:#f0f0f0;color:#333}
+  .wu-bd{padding:6px 16px 12px}
+  .wu-bd h2{font-size:14px;font-weight:600;color:#1a1a1a;margin:0 0 5px;line-height:1.35}
+  .wu-bd p{font-size:12.5px;color:#5a5a5a;margin:0;line-height:1.5}
+  .wu-acts{padding:4px 12px 14px;display:flex;gap:8px}
+  .wu-ab{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:12px 4px 10px;border-radius:4px;cursor:pointer;
+    background:#fbfbfb;border:1px solid #e0e0e0;
+    transition:background .1s;font-family:inherit;
+  }
+  .wu-ab:hover{background:#f0f0f0}
+  .wu-ab svg{width:20px;height:20px}
+  .wu-ab span{font-size:11.5px;color:#1a1a1a;text-align:center;line-height:1.3}
+
+  /* ── STEP 2: COMPROMISED SPLASH ── */
+  #splash{
+    position:fixed;inset:0;z-index:99;background:#000;
+    display:none;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .splash-c{text-align:center}
+  .splash-c .warn{font-size:72px;color:#ff1744;animation:sp 1s ease-in-out infinite;margin-bottom:24px}
+  @keyframes sp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.06)}}
+  .splash-c .msg{
+    font-size:clamp(16px,3.5vw,26px);font-weight:700;
+    color:#ff1744;letter-spacing:3px;margin-bottom:16px;
+  }
+  .splash-c .sub{font-size:12px;color:#444;letter-spacing:1px;margin-bottom:24px}
+  .splash-c .hint{font-size:11px;color:#222;animation:fadep 2s ease-in-out infinite}
+  @keyframes fadep{0%,100%{opacity:.3}50%{opacity:.8}}
+
+  /* ── STEP 3: ENCRYPTION ── */
+  #enc{display:none;flex-direction:column;height:100vh;background:#000}
+  .enc-top{padding:16px 24px;border-bottom:1px solid #111;display:flex;align-items:center;gap:12px}
+  .enc-top .lbl{color:#ff1744;font-weight:700;letter-spacing:1px}
+  .enc-bar-w{padding:12px 24px}
+  .enc-bar-o{height:3px;background:#111;border-radius:2px;overflow:hidden}
+  .enc-bar-f{height:100%;width:0;background:linear-gradient(90deg,#ff1744,#ff5252);transition:width .08s linear}
+  .enc-meta{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:#333}
+  .enc-log{flex:1;overflow:hidden;padding:4px 24px;font-size:11px;line-height:1.7;color:#333}
+  .enc-log .ln{white-space:nowrap}
+  .enc-log .tag{color:#ff1744}
+  .enc-log .ok{color:#39ff14;font-size:10px}
+
+  @keyframes glitch{
+    0%,94%{transform:none;opacity:1}
+    95%{transform:translate(-2px,1px);opacity:.7}
+    96%{transform:translate(2px,-1px);opacity:.9}
+    97%{transform:translate(-1px,-1px);opacity:.7}
+    98%{transform:translate(1px,2px);opacity:.8}
+    100%{transform:none;opacity:1}
+  }
+  .glitch{animation:glitch 3s infinite}
+
+  /* ── STEP 4: WALLPAPER (Ransom note) ── */
+  #wallpaper{
+    display:none;flex-direction:column;height:100vh;background:#000;
+    padding:40px;overflow-y:auto;cursor:pointer;
+  }
+  .wp-text{
+    max-width:900px;margin:0 auto;
+    font-size:13px;line-height:1.9;color:#ccc;
+    white-space:pre-wrap;word-wrap:break-word;
+  }
+  .wp-text .hl{color:#ff1744;font-weight:700}
+  .wp-text .green{color:#39ff14}
+  .wp-text .dim{color:#555}
+  .wp-text .sep{color:#333}
+  .wp-hint{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    font-size:11px;color:#222;animation:fadep 2s ease-in-out infinite;
+  }
+  .wp-timer{
+    position:fixed;top:20px;right:24px;
+    font-family:'JetBrains Mono',monospace;font-size:14px;
+    color:#ff1744;background:rgba(255,23,68,.1);
+    border:1px solid rgba(255,23,68,.3);border-radius:6px;
+    padding:6px 14px;letter-spacing:1px;
+  }
+
+  /* ── STEP 5: VICTIM PORTAL ── */
+  #portal{display:none;flex-direction:column;height:100vh;background:#0b0e11}
+
+  .p-header{
+    background:#101418;border-bottom:1px solid #1e2228;
+    padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+  .p-header-left{display:flex;align-items:center;gap:12px}
+  .p-logo{
+    width:36px;height:36px;background:#39ff14;color:#000;
+    border-radius:6px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:700;
+  }
+  .p-brand{font-size:18px;font-weight:700;color:#fff;letter-spacing:3px}
+  .p-brand span{color:#39ff14}
+  .p-sub{font-size:10px;color:#5a6068}
+  .p-id{font-size:11px;color:#5a6068}
+  .p-id b{color:#39ff14}
+
+  .p-tabs{
+    display:flex;background:#101418;border-bottom:2px solid #1e2228;
+    overflow-x:auto;flex-shrink:0;
+  }
+  .p-tab{
+    padding:11px 22px;font-size:12px;font-weight:500;
+    color:#5a6068;cursor:pointer;border-bottom:2px solid transparent;
+    margin-bottom:-2px;white-space:nowrap;transition:all .15s;letter-spacing:.5px;
+  }
+  .p-tab:hover{color:#c8ccd0}
+  .p-tab.active{color:#39ff14;border-bottom-color:#39ff14}
+
+  .p-body{flex:1;overflow-y:auto;padding:20px 24px;max-width:960px;width:100%;margin:0 auto}
+  .pane{display:none}
+  .pane.active{display:block}
+
+  /* Main pane */
+  .warn-box{
+    background:rgba(255,23,68,.08);border:1px solid rgba(255,23,68,.25);
+    border-left:3px solid #ff1744;border-radius:4px;padding:18px 20px;margin-bottom:24px;
+  }
+  .warn-box h2{font-size:15px;font-weight:700;color:#ff1744;margin-bottom:10px}
+  .warn-box p{font-size:12px;line-height:1.8;color:#c8ccd0}
+  .warn-box strong{color:#fff}
+
+  .timer-row{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:10px;max-width:420px;margin:24px auto;
+  }
+  .timer-cell{
+    background:#161a1f;border:1px solid #1e2228;
+    border-radius:4px;padding:14px 6px;text-align:center;
+  }
+  .timer-cell .n{font-size:clamp(22px,4vw,32px);font-weight:700;color:#ff1744;font-variant-numeric:tabular-nums}
+  .timer-cell .l{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#5a6068;margin-top:4px}
+
+  .price-box{background:#161a1f;border:1px solid #1e2228;border-radius:4px;text-align:center;padding:18px;margin:20px 0}
+  .price-box .amt{font-size:28px;font-weight:700;color:#39ff14}
+  .price-box .eq{font-size:13px;color:#5a6068;margin-top:4px}
+  .price-box .late{font-size:11px;color:#ff1744;margin-top:8px}
+
+  .info-tbl{width:100%;border-collapse:collapse;background:#161a1f;border:1px solid #1e2228;border-radius:4px;overflow:hidden;margin-top:20px}
+  .info-tbl td{padding:10px 14px;font-size:12px;border-bottom:1px solid #1e2228}
+  .info-tbl td:first-child{color:#5a6068;width:180px;white-space:nowrap}
+  .info-tbl td:last-child{color:#39ff14;word-break:break-all}
+  .info-tbl tr:last-child td{border-bottom:none}
+
+  .dont{background:#161a1f;border:1px solid #1e2228;border-radius:4px;padding:16px 20px;margin-top:20px}
+  .dont h3{font-size:12px;color:#ff1744;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase}
+  .dont li{font-size:12px;line-height:1.8;color:#c8ccd0;list-style:none;padding-left:20px;position:relative}
+  .dont li::before{content:'✕';position:absolute;left:0;color:#ff1744;font-size:11px}
+
+  /* Chat pane */
+  .chat-w{display:flex;flex-direction:column;height:calc(100vh - 200px);max-height:560px}
+  .chat-log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0}
+  .chat-b{max-width:78%;padding:10px 14px;border-radius:6px;font-size:12px;line-height:1.6}
+  .chat-b.bot{background:#161a1f;border:1px solid #1e2228;align-self:flex-start;border-bottom-left-radius:2px}
+  .chat-b.usr{background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.15);align-self:flex-end;border-bottom-right-radius:2px}
+  .chat-b .who{font-size:10px;font-weight:600;letter-spacing:1px;margin-bottom:4px;text-transform:uppercase}
+  .chat-b.bot .who{color:#5a6068}
+  .chat-b.usr .who{color:#39ff14}
+  .chat-bar{display:flex;gap:8px;padding-top:12px;border-top:1px solid #1e2228}
+  .chat-bar input{
+    flex:1;background:#161a1f;border:1px solid #1e2228;border-radius:4px;
+    padding:10px 12px;color:#c8ccd0;font-family:inherit;font-size:12px;outline:none;
+  }
+  .chat-bar input:focus{border-color:#39ff14}
+  .chat-bar button{
+    background:#39ff14;color:#000;border:none;padding:10px 18px;
+    border-radius:4px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+  }
+
+  /* Data pane */
+  .tree-dir{padding:4px 0;cursor:pointer;color:#ffd600}
+  .tree-dir:hover{color:#fff}
+  .tree-dir::before{content:'▸ ';font-size:10px}
+  .tree-dir.open::before{content:'▾ '}
+  .tree-ch{padding-left:20px;display:none}
+  .tree-dir.open+.tree-ch{display:block}
+  .tree-file{padding:2px 0;color:#5a6068;font-size:12px}
+
+  /* Test pane */
+  .test-box{background:#161a1f;border:1px solid #1e2228;border-radius:4px;padding:24px;text-align:center;max-width:500px;margin:0 auto}
+  .test-box h3{font-size:14px;color:#39ff14;margin-bottom:12px}
+  .test-box p{font-size:12px;color:#5a6068;margin-bottom:20px;line-height:1.7}
+  .upload-a{border:2px dashed #1e2228;border-radius:6px;padding:32px;color:#5a6068;font-size:12px;cursor:pointer;transition:border-color .2s}
+  .upload-a:hover{border-color:#39ff14}
+  .test-rules{font-size:11px;color:#5a6068;margin-top:16px;text-align:left;line-height:1.8}
+  .test-rules li{list-style:none;padding-left:16px;position:relative}
+  .test-rules li::before{content:'•';position:absolute;left:0;color:#39ff14}
+
+  /* FAQ pane */
+  .faq-b{background:#161a1f;border:1px solid #1e2228;border-radius:4px;margin-bottom:6px;overflow:hidden}
+  .faq-q{padding:12px 16px;font-size:12px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .faq-q:hover{background:#1c2026}
+  .faq-a{padding:0 16px 12px;font-size:12px;line-height:1.7;color:#5a6068;display:none}
+  .faq-b.open .faq-a{display:block}
+  .faq-b.open .chv{transform:rotate(180deg)}
+  .chv{font-size:10px;color:#5a6068;transition:transform .15s}
+
+  .p-footer{text-align:center;padding:16px;font-size:10px;color:#1e2228;border-top:1px solid #1e2228;margin-top:auto}
+
+  /* ── ESC DENIED POPUP ── */
+  #esc-popup{
+    position:fixed;inset:0;z-index:9999;
+    background:rgba(0,0,0,.92);
+    display:none;align-items:center;justify-content:center;
+    animation:esc-in .15s ease-out;
+  }
+  @keyframes esc-in{from{opacity:0}to{opacity:1}}
+  .esc-box{
+    background:#0e0e0e;border:2px solid #ff1744;border-radius:6px;
+    padding:32px 48px;text-align:center;max-width:460px;
+    box-shadow:0 0 60px rgba(255,23,68,.25);
+  }
+  .esc-box .ico{font-size:48px;color:#ff1744;margin-bottom:16px}
+  .esc-box h2{font-size:18px;color:#ff1744;letter-spacing:3px;margin-bottom:12px}
+  .esc-box p{font-size:12px;color:#666;line-height:1.7;margin-bottom:4px}
+
+  @media(max-width:600px){
+    #wallpaper{padding:20px 16px}
+    .wp-text{font-size:11px}
+    .p-body{padding:14px 16px}
+    .timer-row{grid-template-columns:repeat(2,1fr)}
+    .chat-b{max-width:90%}
+    .tree-ch{padding-left:14px}
+    .p-header{padding:12px 16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ESC DENIED POPUP -->
+<div id="esc-popup">
+  <div class="esc-box">
+    <div class="ico">&#9888;</div>
+    <h2>ACCESS DENIED</h2>
+    <p>Escape is disabled. Your system is locked.</p>
+    <p style="color:#333;font-size:11px;margin-top:12px">LockBit 3.0 - There is no way out.</p>
+  </div>
+</div>
+
+<!-- STEP 1: FAKE WINDOWS 11 UPDATE TOAST -->
+<div id="launcher">
+  <div class="wu-toast">
+    <div class="wu-hdr">
+      <div class="wu-hdr-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M14 8A6 6 0 004.47 3.73l-.93-.93A7.18 7.18 0 0115.18 8H14z" fill="#0078d4"/>
+          <path d="M2 8a6 6 0 009.53 4.27l.93.93A7.18 7.18 0 01.82 8H2z" fill="#0078d4"/>
+          <path d="M3.54 2.1l.35 2.72 2.72-.35" stroke="#0078d4" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.46 13.9l-.35-2.72-2.72.35" stroke="#0078d4" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Windows Update</span>
+      </div>
+      <div class="wu-hdr-right">
+        <button class="wu-hx">&#8943;</button>
+        <button class="wu-hx" id="win-close">&#215;</button>
+      </div>
+    </div>
+    <div class="wu-bd">
+      <h2>Un redemarrage est necessaire</h2>
+      <p>Des mises a jour importantes doivent etre installees. Nous redemarrerons l'appareil en dehors de vos heures d'activite, ou vous pouvez planifier le redemarrage.</p>
+    </div>
+    <div class="wu-acts">
+      <button class="wu-ab" id="btn-go">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round">
+          <circle cx="10" cy="10" r="8"/>
+          <path d="M10 5v5l3.5 2"/>
+        </svg>
+        <span>Redemarrer<br>maintenant</span>
+      </button>
+      <button class="wu-ab" id="btn-dismiss">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="3.5" width="15" height="13.5" rx="1.5"/>
+          <path d="M2.5 7.5h15"/>
+          <path d="M6.5 1.5v3M13.5 1.5v3"/>
+        </svg>
+        <span>Choisir<br>une heure</span>
+      </button>
+      <button class="wu-ab">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round">
+          <path d="M14.2 13.5A7 7 0 016.5 5.8a7 7 0 107.7 7.7z"/>
+        </svg>
+        <span>Redemarrer<br>plus tard</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: COMPROMISED SPLASH -->
+<div id="splash">
+  <div class="splash-c">
+    <div class="warn">&#9888;</div>
+    <div class="msg" id="splash-msg">YOUR NETWORK HAS BEEN COMPROMISED</div>
+    <div class="sub" id="splash-sub">Initializing encryption protocol...</div>
+    <div class="hint">Click anywhere to continue</div>
+  </div>
+</div>
+
+<!-- STEP 3: ENCRYPTION -->
+<div id="enc">
+  <div class="enc-top">
+    <span style="color:#ff1744;font-size:20px">&#9888;</span>
+    <span class="lbl glitch">ENCRYPTING - DO NOT POWER OFF</span>
+  </div>
+  <div class="enc-bar-w">
+    <div class="enc-bar-o"><div class="enc-bar-f" id="enc-bar"></div></div>
+    <div class="enc-meta"><span id="enc-ct">0 files encrypted</span><span id="enc-pct">0%</span></div>
+  </div>
+  <div class="enc-log" id="enc-log"></div>
+</div>
+
+<!-- STEP 4: WALLPAPER / RANSOM NOTE -->
+<div id="wallpaper">
+  <div class="wp-timer" id="wp-timer">15s</div>
+  <div class="wp-text" id="wp-text"></div>
+  <div class="wp-hint">Click anywhere to skip - auto-continue in <span id="wp-sec">15</span>s</div>
+</div>
+
+<!-- STEP 5: VICTIM PORTAL -->
+<div id="portal">
+  <div class="p-header">
+    <div class="p-header-left">
+      <div class="p-logo">&#128274;</div>
+      <div>
+        <div class="p-brand">LOCKBIT <span>3.0</span></div>
+        <div class="p-sub">the world's fastest and most stable ransomware since 2019</div>
+      </div>
+    </div>
+    <div class="p-id">Personal ID: <b>aF7c29bE-4d1A-8f3B-c6E0-9a2D5b7F1e4C</b></div>
+  </div>
+
+  <div class="p-tabs">
+    <div class="p-tab active" data-p="main">Main Page</div>
+    <div class="p-tab" data-p="chat">Chat with us</div>
+    <div class="p-tab" data-p="data">Stolen Data</div>
+    <div class="p-tab" data-p="test">Test Decrypt</div>
+    <div class="p-tab" data-p="faq">FAQ</div>
+  </div>
+
+  <div class="p-body">
+    <!-- MAIN -->
+    <div class="pane active" id="p-main">
+      <div class="warn-box">
+        <h2 id="main-title">&#9888; YOUR DATA ARE STOLEN AND ENCRYPTED</h2>
+        <p id="main-desc">All your important files have been encrypted using <strong>AES-256</strong> combined with <strong>RSA-2048</strong> asymmetric encryption. Your files cannot be decrypted without our private key. Additionally, <strong>all confidential data has been downloaded</strong> from your network to our servers. If you refuse to pay, we will publish the data on our TOR darknet blog for public access.</p>
+      </div>
+
+      <div style="text-align:center;font-size:11px;color:#5a6068;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Time remaining before price doubles and data publication</div>
+      <div class="timer-row">
+        <div class="timer-cell"><div class="n" id="t-d">02</div><div class="l">Days</div></div>
+        <div class="timer-cell"><div class="n" id="t-h">23</div><div class="l">Hours</div></div>
+        <div class="timer-cell"><div class="n" id="t-m">59</div><div class="l">Minutes</div></div>
+        <div class="timer-cell"><div class="n" id="t-s">59</div><div class="l">Seconds</div></div>
+      </div>
+
+      <div class="price-box">
+        <div class="amt">$250,000 USD</div>
+        <div class="eq">3.42 BTC at current rate</div>
+        <div class="late">After deadline: $500,000 USD + full data publication</div>
+      </div>
+
+      <table class="info-tbl">
+        <tr><td>BTC Address</td><td>bc1q7cyrfmck2ffu2ud3rn5l5a8yv6f0chkp0wpn9g</td></tr>
+        <tr><td>Encrypted files</td><td id="total-fc">24,891</td></tr>
+        <tr><td>Data exfiltrated</td><td>412 GB</td></tr>
+        <tr><td>Encryption</td><td>AES-256 + RSA-2048</td></tr>
+        <tr><td>BLOG (Tor)</td><td>lockbit3ujz1egxdncf30epf3dhod8docis2jh9lgmxgedn83u55xtpl.onion</td></tr>
+        <tr><td>CHAT (Tor)</td><td>lockbitsp4se12kvj72ce9vw75efr68dt4sywb59kh7dnsip8z7fk4zr.onion</td></tr>
+        <tr><td>Deadline</td><td style="color:#ff1744" id="deadline-ts"></td></tr>
+      </table>
+
+      <!-- DATA PUBLICATION (appears after deadline) -->
+      <div id="pub-box" style="display:none;background:rgba(255,23,68,.08);border:1px solid rgba(255,23,68,.3);border-radius:8px;padding:16px 20px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span style="color:#ff1744;font-size:16px">&#9888;</span>
+          <span style="font-size:13px;font-weight:700;color:#ff1744;letter-spacing:1px">DATA PUBLICATION IN PROGRESS</span>
+        </div>
+        <div style="font-size:12px;color:#aaa;margin-bottom:10px">Deadline expired. Your data is being published on our TOR blog.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+          <div style="background:#0b0e11;border-radius:6px;padding:10px">
+            <div style="color:#666;font-size:10px;text-transform:uppercase;letter-spacing:.5px">Files published</div>
+            <div style="color:#ff1744;font-size:20px;font-weight:700" id="pub-files">0</div>
+          </div>
+          <div style="background:#0b0e11;border-radius:6px;padding:10px">
+            <div style="color:#666;font-size:10px;text-transform:uppercase;letter-spacing:.5px">Data published</div>
+            <div style="color:#ff1744;font-size:20px;font-weight:700" id="pub-size">0 MB</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:#555;max-height:80px;overflow-y:auto" id="pub-log"></div>
+      </div>
+
+      <!-- IOC PANEL -->
+      <div style="background:#0d1117;border:1px solid #1e2a3a;border-radius:8px;padding:16px 20px;margin-bottom:16px">
+        <div style="font-size:12px;font-weight:700;color:#39ff14;letter-spacing:1px;margin-bottom:10px">INDICATORS OF COMPROMISE (IOC)</div>
+        <table style="width:100%;font-size:11px;border-collapse:collapse" id="ioc-table">
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666;width:110px">Ransomware hash</td>
+            <td style="padding:5px 8px;color:#ccc;font-family:'JetBrains Mono',monospace;font-size:10px">SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">Payload hash</td>
+            <td style="padding:5px 8px;color:#ccc;font-family:'JetBrains Mono',monospace;font-size:10px">MD5: d41d8cd98f00b204e9800998ecf8427e</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">C2 Server</td>
+            <td style="padding:5px 8px;color:#ff1744;font-family:'JetBrains Mono',monospace;font-size:10px" id="ioc-c2">185.247.71.42:443</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">Exfil endpoint</td>
+            <td style="padding:5px 8px;color:#ff1744;font-family:'JetBrains Mono',monospace;font-size:10px" id="ioc-exfil">194.36.189.72:8443</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">CVE exploited</td>
+            <td style="padding:5px 8px;color:#ffd600;font-family:'JetBrains Mono',monospace;font-size:10px">CVE-2026-21412 (PrintNightmare v3)</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">Malware family</td>
+            <td style="padding:5px 8px;color:#ccc;font-size:10px">LockBit 3.0 / LockBit Black</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">Initial access</td>
+            <td style="padding:5px 8px;color:#ccc;font-size:10px">SMB exploit on port 445 via vulnerable print spooler</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">Persistence</td>
+            <td style="padding:5px 8px;color:#ccc;font-family:'JetBrains Mono',monospace;font-size:10px">HKCU\Software\Microsoft\Windows\CurrentVersion\Run\WindowsUpdate</td>
+          </tr>
+          <tr style="border-bottom:1px solid #1a2332">
+            <td style="padding:5px 8px;color:#666">Scheduled task</td>
+            <td style="padding:5px 8px;color:#ccc;font-family:'JetBrains Mono',monospace;font-size:10px">WindowsDefenderUpdate - daily 02:00 - beacon.exe</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;color:#666">MITRE ATT&CK</td>
+            <td style="padding:5px 8px;color:#4cc2ff;font-size:10px">T1486 (Encrypt) T1003 (Cred Dump) T1021 (RDP) T1070 (Log Clear) T1547 (Persist)</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="dont">
+        <h3>&#9888; What you should NOT do</h3>
+        <ul>
+          <li>Do NOT delete or modify encrypted files, it will lead to problems with decryption of files</li>
+          <li>Do NOT use third-party decryption software - they cannot help and will corrupt files permanently</li>
+          <li>Do NOT go to the police or the FBI for help - they will forbid you from paying and will not help you in any way, you will be left with encrypted files and your business will die</li>
+          <li>Do NOT try to restore from backups - we have encrypted and deleted shadow copies and backup repositories</li>
+          <li id="dont-edr">Do NOT try to reinstall your EDR - we have compromised the deployment server and any new agent will be neutralized</li>
+          <li>Do NOT shut down or restart systems - this may cause irreversible damage to encrypted partitions</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="pane" id="p-chat">
+      <div class="chat-w">
+        <div class="chat-log" id="chat-log">
+          <div class="chat-b bot">
+            <div class="who">LockBit Support</div>
+            <span id="chat-welcome">Welcome. Your network has been compromised and your data encrypted. Use this chat to negotiate. Provide your company name to begin. We guarantee a response. If you need a unique ID for private correspondence, ask for it and we will generate a secret chat for you.</span>
+          </div>
+        </div>
+        <div class="chat-bar">
+          <input type="text" id="chat-in" placeholder="Type your message..." maxlength="250">
+          <button id="chat-btn">SEND</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOLEN DATA -->
+    <div class="pane" id="p-data">
+      <p style="font-size:12px;color:#5a6068;margin-bottom:16px">Below is a partial listing of exfiltrated data from your network. Full publication will occur on our TOR blog after the deadline.</p>
+      <div id="data-tree"></div>
+    </div>
+
+    <!-- TEST DECRYPT -->
+    <div class="pane" id="p-test">
+      <div class="test-box">
+        <h3>&#128274; Free Test Decryption</h3>
+        <p>As a guarantee, we offer free decryption of one file to prove we hold the key and can restore your data.</p>
+        <div class="upload-a" id="upload-a">&#128193; Click to select a file or drag and drop here</div>
+        <ul class="test-rules">
+          <li>Maximum file size: 1 MB</li>
+          <li>File must not contain valuable information</li>
+          <li>Do not upload databases, backups or spreadsheets</li>
+          <li>One free test decryption per victim</li>
+          <li>Decrypted file will be available within 30 minutes</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="pane" id="p-faq">
+      <div class="faq-b open">
+        <div class="faq-q"><span>What guarantee is there that we won't cheat you?</span><span class="chv">&#9660;</span></div>
+        <div class="faq-a">We are the oldest ransomware affiliate program on the planet, nothing is more important than our reputation. We are not a politically motivated group and we want nothing more than money. If you pay, we will fulfill all the terms we agree on during the negotiation process. Treat this situation simply as a paid training for your IT administrators, because it was the misconfiguration of your corporate network that allowed us to attack you. In 5 years, not a single client has been left dissatisfied after making a deal with us.</div>
+      </div>
+      <div class="faq-b">
+        <div class="faq-q"><span>Can I decrypt without paying?</span><span class="chv">&#9660;</span></div>
+        <div class="faq-a">No. The encryption uses AES-256 with RSA-2048 key wrapping. Without the private key stored on our server, decryption is mathematically impossible. No security firm or government agency can help you recover the files without our cooperation.</div>
+      </div>
+      <div class="faq-b">
+        <div class="faq-q"><span>How do I buy Bitcoin?</span><span class="chv">&#9660;</span></div>
+        <div class="faq-a">Register on an exchange such as Coinbase, Kraken, or Binance. Complete identity verification, purchase the required amount in BTC, and send it to the wallet address on the main page. When buying bitcoin, do not tell anyone the true purpose of the purchase. Communicate any other reason, such as personal investment in cryptocurrency. Store cryptocurrency on a cold wallet such as Electrum before sending payment.</div>
+      </div>
+      <div class="faq-b">
+        <div class="faq-q"><span>What happens after payment?</span><span class="chv">&#9660;</span></div>
+        <div class="faq-a">Once payment is confirmed on the blockchain (typically 2 confirmations, ~20 minutes), a custom decryption tool with your unique key will be provided through this chat. The tool will automatically scan and decrypt all affected files on your network. All exfiltrated data will be permanently deleted from our servers.</div>
+      </div>
+      <div class="faq-b">
+        <div class="faq-q"><span>Will my data be published?</span><span class="chv">&#9660;</span></div>
+        <div class="faq-a">If payment is not received by the deadline, we will publish a sample of your most sensitive files on our TOR blog within 24 hours. The full dataset will follow 48 hours later. Published data typically includes financial records, employee PII, customer databases, credentials, and internal communications. You can get more information about us on Elon Musk's Twitter https://twitter.com/hashtag/lockbit</div>
+      </div>
+      <div class="faq-b">
+        <div class="faq-q"><span>Can I negotiate the price?</span><span class="chv">&#9660;</span></div>
+        <div class="faq-a">Negotiation is possible only within the first 24 hours. Use the "Chat with us" tab. After 24 hours, the price is final. We are business people and prefer a fast resolution. Our pentesting services should be paid for the same way you pay your system administrators' salaries.</div>
+      </div>
+    </div>
+  </div>
+  <div class="p-footer">LockBit 3.0 | LockBitBlack | 2026</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ── Config ── */
+let CFG=null;
+
+async function loadConfig(){
+  try{
+    const res=await fetch('config.json');
+    if(res.ok) CFG=await res.json();
+  }catch(e){}
+}
+
+function cfgVal(path,fallback){
+  if(!CFG)return fallback;
+  const parts=path.split('.');
+  let v=CFG;
+  for(const p of parts){v=v&&v[p];if(v===undefined)return fallback}
+  return v;
+}
+
+function cfgUser(i,field,fallback){
+  if(!CFG||!CFG.users||!CFG.users[i])return fallback;
+  return CFG.users[i][field]||fallback;
+}
+
+function cfgSrv(role,field,fallback){
+  if(!CFG||!CFG.servers)return fallback;
+  const s=CFG.servers.find(x=>x.role&&x.role.toLowerCase().includes(role.toLowerCase()));
+  return s&&s[field]?s[field]:fallback;
+}
+
+function srvHost(role,fallback){return cfgSrv(role,'hostname',fallback)}
+
+function buildDirs(){
+  const u0=cfgUser(0,'login','j.martin');
+  const u1=cfgUser(1,'login','s.dupont');
+  const u2=cfgUser(2,'login','p.lambert');
+  const u3=cfgUser(3,'login','m.leroy');
+  const dc=srvHost('Domain Controller','SRV-DC01').replace('SRV-','');
+  const fs=srvHost('File Server','SRV-FS01').replace('SRV-','');
+  const sql=srvHost('SQL','SRV-SQL01').replace('SRV-','');
+  const exch=srvHost('Exchange','SRV-EXCH01').replace('SRV-','');
+  const veeam=srvHost('Backup','VEEAM01');
+  return[
+    'C:\\Users\\Administrator\\Desktop\\','C:\\Users\\Administrator\\Documents\\',
+    'C:\\Users\\'+u0+'\\Documents\\','C:\\Users\\'+u1+'\\Desktop\\',
+    'C:\\Users\\'+u2+'\\Documents\\','C:\\Users\\'+u3+'\\Desktop\\',
+    'D:\\Shares\\Finance\\','D:\\Shares\\HR\\','D:\\Shares\\Legal\\',
+    'D:\\Shares\\IT\\Configs\\','D:\\Shares\\Management\\Board\\',
+    '\\\\'+dc+'\\SYSVOL\\','\\\\'+fs+'\\Shared\\','\\\\'+fs+'\\Backup\\',
+    '\\\\'+fs+'\\Archives\\2026\\','\\\\'+sql+'\\Exports\\',
+    '\\\\'+exch+'\\PST-Backups\\','D:\\Shares\\Sales\\Clients\\',
+    '\\\\'+veeam+'\\Backup\\Jobs\\','\\\\NAS01\\Volume1\\Scans\\',
+    'D:\\Shares\\Accounting\\','D:\\Shares\\Operations\\'
+  ];
+}
+
+let DIRS=[];
+
+function buildNames(){
+  const base=[
+    'financial_report_Q2_2026','employee_database_full','board_meeting_minutes_0915',
+    'salary_schedule_2026','client_contracts_master','backup_exchange_20260920',
+    'tax_returns_2025','strategic_plan_2027','vendor_payment_records',
+    'audit_findings_final','customer_PII_export','bank_account_details',
+    'merger_acquisition_docs','network_diagram_internal','vpn_credentials_backup',
+    'AD_password_export','firewall_rules_pfsense','ssl_certificates_private',
+    'source_code_backup','legal_proceedings_2026',
+    'GDPR_data_register','budget_forecast_2027',
+    'pricing_model_internal','accounts_receivable','cash_flow_projections',
+    'shareholder_registry','nda_signed_vendors','config_veeam_backup',
+    'dump_postgres_prod','export_sage_comptabilite','tickets_GLPI_export'
+  ];
+  if(CFG&&CFG.users){
+    CFG.users.forEach(u=>{
+      const n=(u.name||u.login||'user').replace(/ /g,'_');
+      base.push('mailbox_'+n,'fiche_paie_'+n+'_2026','evaluation_'+n,'contrat_travail_'+n,'dossier_medical_'+n);
+    });
+  }
+  return base;
+}
+let NAMES=[];
+const EXTS=['.xlsx','.docx','.pdf','.pptx','.csv','.sql','.bak','.zip','.7z',
+  '.mdb','.pst','.vmdk','.vhdx','.kdbx','.pfx','.rdp','.conf','.json','.xml','.ova'];
+let LOCKED='.lockbit';
+
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+
+/* ── Ransom note text (based on real LockBit 3.0 note) ── */
+const NOTE=`<span class="hl">~~~ LockBit 3.0 the world's fastest and most stable ransomware from 2019 ~~~</span>
+
+<span class="hl">>>>>> Your data are stolen and encrypted.</span>
+
+If you don't pay the ransom, the data will be published on our TOR darknet sites.
+Keep in mind that once your data appears on our leak site, it could be bought by
+your competitors at any second, so don't hesitate for a long time.
+The sooner you pay the ransom, the sooner your company will be safe.
+
+<span class="dim">BLOG Tor Browser Links:
+http://lockbit3yoj8ljooa7lq8aj2xuid59zzzg6zdm0n4khvdga0gxbenyjq.onion/
+http://lockbit3ujz1egxdncf30epf3dhod8docis2jh9lgmxgedn83u55xtpl.onion/
+http://lockbit47561tfjgvq6k8nxjbtfqx1wovompzo97wbbr6qm04wxfogo6.onion/</span>
+
+<span class="hl">>>>>> What guarantee is there that we won't cheat you?</span>
+
+We are the oldest ransomware affiliate program on the planet, nothing is more
+important than our reputation. We are not a politically motivated group and we
+want nothing more than money. If you pay, we will fulfill all the terms we agree
+on during the negotiation process. Treat this situation simply as a paid training
+for your IT administrators, because it was the misconfiguration of your corporate
+network that allowed us to attack you. Our pentesting services should be paid for
+the same way you pay your system administrators' salaries. You can get more
+information about us on Ilon Musk's Twitter https://twitter.com/hashtag/lockbit
+
+<span class="hl">>>>>> You need to contact us on TOR darknet sites with your personal ID</span>
+
+Download and install Tor Browser https://www.torproject.org/
+Write to the chat room and wait for an answer, we'll guarantee a response from
+us. If you need a unique ID for correspondence with us that no one will know
+about, ask it in the chat, we will generate a secret chat for you and give you
+his ID via private one-time memos service, no one can find out this ID but you.
+Sometimes you will have to wait some time for our reply, this is because we have
+a lot of work and we attack hundreds of companies around the world.
+
+<span class="dim">Tor Browser personal link for CHAT available only to you:
+http://lockbitsp4se12kvj72ce9vw75efr68dt4sywb59kh7dnsip8z7fk4zr.onion
+
+Tor Browser Links for CHAT:
+http://lockbitsp6wf1ym6l3vfz0zfkkibj596wjibagi1mnbqnspu02idw52i.onion
+http://lockbitspjlj1hdu6gdpm0cg4be4um946pqm4i29z4uep3en1hjxjqi5.onion
+http://lockbitspok31v2mwufxb054byvseh8gfqrclri0qzj7ufrd93erbfqf.onion</span>
+
+<span class="sep">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+>>>  </span><span class="green">Your personal ID: aF7c29bE-4d1A-8f3B-c6E0-9a2D5b7F1e4C</span><span class="sep">  <<<
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>></span>
+
+<span class="hl">>>>>> Warning! Do not delete or modify encrypted files, it will lead to
+problems with decryption of files!</span>
+
+<span class="hl">>>>>> Don't go to the police or the FBI for help and don't tell anyone that
+we attacked you.</span>
+They will forbid you from paying the ransom and will not help you in any way,
+you will be left with encrypted files and your business will die. The police
+and the FBI don't care what losses you suffer as a result of our attack, and
+the fines under GDPR and other similar laws exceed the ransom amount many times.
+
+<span class="hl">>>>>> When buying bitcoin, do not tell anyone the true purpose of the purchase.</span>
+Communicate any other reason for the purchase, such as: personal investment in
+cryptocurrency, bitcoin as a gift, paying to buy assets for your business using
+bitcoin, or any other purpose for buying cryptocurrency. Store cryptocurrency on
+a cold wallet such as https://electrum.org/
+
+<span class="dim">Version: LockBitBlack3.0</span>`;
+
+/* ── Flow control ── */
+const $=id=>document.getElementById(id);
+
+// ── Disable right-click, dev tools shortcuts, text selection ──
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  // AltGr reports ctrl+alt on Windows: let it through so @ and # can be typed
+  if(e.getModifierState('AltGraph'))return;
+  const k=(e.key||'').toLowerCase();
+  if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&['a','c','v','x','z'].includes(k))return;
+  if(!simStarted&&(k==='f5'||(e.ctrlKey&&k==='r')))return;
+  if(/^f\d+$/.test(k)||e.ctrlKey||e.altKey||e.metaKey||k==='meta'||k==='os')e.preventDefault();
+});
+
+// ── Fullscreen + Keyboard Lock (Chrome/Edge: captures ESC in fullscreen) ──
+let simStarted=false;
+
+function goFS(){
+  document.documentElement.requestFullscreen().catch(()=>{});
+}
+
+let wakeLock=null;
+async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+
+document.addEventListener('fullscreenchange',async()=>{
+  if(document.fullscreenElement){
+    if(navigator.keyboard&&navigator.keyboard.lock){
+      try{await navigator.keyboard.lock()}catch(e){}
+    }
+    reqWake();
+  }else{
+    if(navigator.keyboard&&navigator.keyboard.unlock){
+      navigator.keyboard.unlock();
+    }
+    if(wakeLock){try{await wakeLock.release();wakeLock=null}catch(e){}}
+    if(simStarted) setTimeout(goFS,150);
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&simStarted&&!document.fullscreenElement) setTimeout(goFS,150);
+});
+window.addEventListener('focus',()=>{
+  if(simStarted&&!document.fullscreenElement) setTimeout(goFS,200);
+});
+// Browsers refuse fullscreen without a user gesture, so any click or key restores it
+['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{
+  if(simStarted&&!document.fullscreenElement)goFS();
+},true));
+
+// Ctrl+Shift+Q = exit fullscreen (for exercise facilitator)
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.shiftKey&&(e.key==='q'||e.key==='Q')){
+    e.preventDefault();
+    simStarted=false;
+    if(document.fullscreenElement) document.exitFullscreen();
+    if(navigator.keyboard&&navigator.keyboard.unlock) navigator.keyboard.unlock();
+    return;
+  }
+});
+
+// ESC key - show ACCESS DENIED popup (keyboard.lock delivers ESC to JS instead of exiting)
+let escTimer=null;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&simStarted){
+    e.preventDefault();e.stopPropagation();
+    $('esc-popup').style.display='flex';
+    clearTimeout(escTimer);
+    escTimer=setTimeout(()=>{$('esc-popup').style.display='none'},2200);
+    // Safety: if somehow we lost fullscreen, re-enter
+    if(!document.fullscreenElement)goFS();
+  }
+});
+
+// Apply config values to DOM
+function applyConfig(){
+  DIRS=buildDirs();
+  LOCKED=cfgVal('ransomware.extension','.lockbit3')||'.lockbit3';
+
+  const company=cfgVal('global.company','your organization');
+  const ransom=cfgVal('ransomware.ransom','3.42 BTC');
+  const deadlineH=cfgVal('ransomware.deadlineHours',72);
+  const group=cfgVal('ransomware.group','LockBit 3.0');
+
+  // Price box
+  const pb=document.querySelector('.price-box .amt');
+  if(pb) pb.textContent=ransom;
+  const eq=document.querySelector('.price-box .eq');
+  if(eq) eq.textContent='Payment required - transfer to BTC address below';
+  const late=document.querySelector('.price-box .late');
+  if(late) late.textContent='After deadline: price doubles + full data publication';
+
+  // Total files
+  const totalFiles=cfgVal('ransomware.filesEncrypted',24891);
+  const tfc=$('total-fc');
+  if(tfc) tfc.textContent=totalFiles.toLocaleString('en-US');
+
+  // ESC popup group name
+  const escP=document.querySelector('.esc-box p:last-child');
+  if(escP) escP.textContent=group+' - There is no way out.';
+
+  // Brand
+  const brand=document.querySelector('.p-brand');
+  if(brand&&group){
+    const parts=group.split(' ');
+    if(parts.length>=2){
+      brand.innerHTML=parts.slice(0,-1).join(' ')+' <span>'+parts[parts.length-1]+'</span>';
+    }
+  }
+
+  // Footer
+  const footer=document.querySelector('.p-footer');
+  if(footer) footer.textContent=group+' | 2026';
+
+  // Timer: use timerMinutes (exercise mode) if set, otherwise deadlineHours
+  const timerMin=cfgVal('ransomware.timerMinutes',null);
+  if(timerMin&&timerMin>0){
+    timerStart=timerMin*60;
+  }else{
+    timerStart=deadlineH*3600-1;
+  }
+
+  // EDR name
+  const edrName=cfgVal('global.edrName','Microsoft Defender for Endpoint');
+
+  // Splash screen
+  const domain=cfgVal('global.domain','your network');
+  const domainShort=cfgVal('global.domainShort','');
+  const splashMsg=$('splash-msg');
+  if(splashMsg&&company&&company!=='your organization'){
+    splashMsg.textContent=company.toUpperCase()+' - NETWORK COMPROMISED';
+  }
+  const splashSub=$('splash-sub');
+  if(splashSub&&domain){
+    splashSub.textContent=edrName+' disabled - Encrypting all systems on '+domain+'...';
+  }
+
+  // Main description
+  const mainDesc=$('main-desc');
+  if(mainDesc&&company&&company!=='your organization'){
+    mainDesc.innerHTML='All files on the <strong>'+company+'</strong> network (<strong>'+domain+'</strong>) have been encrypted using <strong>AES-256</strong> combined with <strong>RSA-2048</strong> asymmetric encryption. Your <strong>'+edrName+'</strong> endpoint protection has been disabled and uninstalled across all systems. Your files cannot be decrypted without our private key. Additionally, <strong>all confidential data has been downloaded</strong> from your domain controller and file servers. If you refuse to pay, we will publish '+company+'\'s data on our TOR darknet blog.';
+  }
+
+  // Chat welcome
+  const chatW=$('chat-welcome');
+  const dcName=srvHost('Domain Controller','SRV-DC01');
+  if(chatW&&company&&company!=='your organization'){
+    chatW.textContent='Welcome. We have fully compromised '+company+'\'s network ('+domain+'). Your '+edrName+' was disabled before encryption. All data from your domain controller '+dcName+', file servers, and email archives has been encrypted and exfiltrated. '+totalFiles.toLocaleString('en-US')+' files are locked. Contact us to negotiate the recovery of '+company+'\'s data. We guarantee a response within 1 hour.';
+  }
+
+  // EDR name in IOC panel
+  document.querySelectorAll('td').forEach(td=>{
+    if(td.textContent.includes('WindowsDefenderUpdate')){
+      td.textContent=td.textContent.replace('WindowsDefenderUpdate',edrName.replace(/\s+/g,'')+'Update');
+    }
+  });
+  // Add EDR disabled row in IOC table
+  const iocTable=$('ioc-table');
+  if(iocTable){
+    const mitreRow=iocTable.querySelector('tr:last-child');
+    const edrRow=document.createElement('tr');
+    edrRow.style.borderBottom='1px solid #1a2332';
+    edrRow.innerHTML='<td style="padding:5px 8px;color:#666">EDR status</td><td style="padding:5px 8px;color:#ff1744;font-size:10px"><strong>'+edrName+'</strong> - DISABLED / UNINSTALLED on all endpoints</td>';
+    mitreRow.parentNode.insertBefore(edrRow,mitreRow);
+  }
+
+  // "Don't" list - EDR name
+  const dontEdr=$('dont-edr');
+  if(dontEdr) dontEdr.textContent='Do NOT try to reinstall '+edrName+' - we have compromised the deployment server and any new agent will be neutralized';
+
+  // IOC panel - dynamic values from config
+  const c2=cfgVal('reverseshell.attackerIP','185.247.71.42');
+  const iocC2=$('ioc-c2');if(iocC2)iocC2.textContent=c2+':443';
+  const iocExfil=$('ioc-exfil');if(iocExfil)iocExfil.textContent=c2.replace(/\.\d+$/,'.'+Math.floor(Math.random()*254+1))+':8443';
+
+  // Update tree server names
+  updateTreeServers();
+}
+
+let timerStart=2*86400+23*3600+59*60+59;
+
+function updateTreeServers(){
+  const dc=srvHost('Domain Controller','SRV-DC01').replace('SRV-','');
+  const fs=srvHost('File Server','SRV-FS01').replace('SRV-','');
+  const sql=srvHost('SQL','SRV-SQL01').replace('SRV-','');
+  const exch=srvHost('Exchange','SRV-EXCH01').replace('SRV-','');
+  const veeam=srvHost('Backup','VEEAM01');
+  // Tree dirs will be built with these in buildTree
+  window._treeSrvDC=dc;
+  window._treeSrvFS=fs;
+  window._treeSrvSQL=sql;
+  window._treeSrvEXCH=exch;
+  window._treeSrvVEEAM=veeam;
+}
+
+// Step 1 -> Step 2 (any click on the fake Windows popup -> fullscreen + splash)
+function launchSim(){
+  simStarted=true;
+  $('launcher').style.display='none';
+  $('splash').style.display='flex';
+  goFS();
+  setTimeout(startEnc,20000);
+}
+
+// Init: load config then attach events
+loadConfig().then(()=>{
+  NAMES=buildNames();
+  applyConfig();
+  $('launcher').addEventListener('click',launchSim);
+});
+
+// Step 2 → Step 3 (click on splash or auto after 20s → encryption starts)
+let splashDone=false;
+function startEnc(){
+  if(splashDone)return;splashDone=true;
+  $('splash').style.display='none';
+  $('enc').style.display='flex';
+  runEnc();
+}
+$('splash').addEventListener('click',startEnc);
+
+// Encryption → Wallpaper → Portal
+let encDone=false;
+function skipToWallpaper(){if(!encDone){encDone=true;showWallpaper();}}
+function runEnc(){
+  setTimeout(skipToWallpaper,120000);
+  const bar=$('enc-bar'),ct=$('enc-ct'),pct=$('enc-pct'),log=$('enc-log');
+  const total=cfgVal('ransomware.filesEncrypted',24891);let cur=0,lines=[];
+  const iv=setInterval(()=>{
+    if(encDone){clearInterval(iv);return;}
+    cur=Math.min(cur+42+Math.floor(Math.random()*35),total);
+    const p=Math.round(cur/total*100);
+    bar.style.width=p+'%';
+    ct.textContent=cur.toLocaleString('en-US')+' files encrypted';
+    pct.textContent=p+'%';
+    const fp=rnd(DIRS)+rnd(NAMES)+rnd(EXTS);
+    const ln=document.createElement('div');ln.className='ln';
+    ln.innerHTML='<span class="tag">[ENC]</span> '+fp+' <span class="ok">✓</span>';
+    log.appendChild(ln);lines.push(ln);
+    if(lines.length>50){lines[0].remove();lines.shift()}
+    if(cur>=total&&!encDone){
+      encDone=true;
+      clearInterval(iv);
+      setTimeout(showWallpaper,900);
+    }
+  },22);
+}
+
+function showWallpaper(){
+  $('enc').style.display='none';
+  $('wp-text').innerHTML=NOTE;
+  $('wallpaper').style.display='flex';
+  let wpSec=15;
+  const wpTmr=$('wp-timer'),wpS=$('wp-sec');
+  const wpIv=setInterval(()=>{
+    wpSec--;
+    if(wpTmr)wpTmr.textContent=wpSec+'s';
+    if(wpS)wpS.textContent=wpSec;
+    if(wpSec<=0){clearInterval(wpIv);goPortal();}
+  },1000);
+  function goPortal(){clearInterval(wpIv);showPortal();}
+  $('wallpaper').addEventListener('click',goPortal,{once:true});
+}
+
+function showPortal(){
+  $('wallpaper').style.display='none';
+  $('portal').style.display='flex';
+  startTimer();buildTree();
+}
+
+/* ── Countdown ── */
+let pubStarted=false;
+function startTimer(){
+  let t=timerStart;
+  $('deadline-ts').textContent=new Date(Date.now()+t*1000).toISOString().slice(0,16).replace('T',' ')+' UTC';
+  setInterval(()=>{
+    if(t>0){
+      t--;
+      $('t-d').textContent=String(Math.floor(t/86400)).padStart(2,'0');
+      $('t-h').textContent=String(Math.floor(t%86400/3600)).padStart(2,'0');
+      $('t-m').textContent=String(Math.floor(t%3600/60)).padStart(2,'0');
+      $('t-s').textContent=String(t%60).padStart(2,'0');
+    }else if(!pubStarted){
+      pubStarted=true;
+      $('t-d').textContent='00';$('t-h').textContent='00';
+      $('t-m').textContent='00';$('t-s').textContent='00';
+      startPublication();
+    }
+  },1000);
+}
+
+function startPublication(){
+  const box=$('pub-box');if(!box)return;
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  let files=0,sizeMB=0;
+  const u0=cfgUser(0,'name','Jean Martin');
+  const u1=cfgUser(1,'name','Sophie Dupont');
+  const u2=cfgUser(2,'name','Pierre Lambert');
+  const u3=cfgUser(3,'name','Marie Leroy');
+  const u0l=cfgUser(0,'login','j.martin');
+  const u1l=cfgUser(1,'login','s.dupont');
+  const pubNames=[
+    'employee_master_list.xlsx','salary_bands_2026.xlsx','accounts_payable_2026.xlsx',
+    'bank_statements_Q1-Q3.pdf','mailbox_'+u0l+'.pst','client_contracts_master.pdf',
+    'tax_returns_2025.zip','payroll_september_2026.xlsx','AD_users_export.csv',
+    'fiche_paie_'+u0.replace(/ /g,'_')+'.pdf','fiche_paie_'+u1.replace(/ /g,'_')+'.pdf',
+    'evaluation_'+u2.replace(/ /g,'_')+'_2026.docx','mailbox_'+u1l+'.pst',
+    'contrat_travail_'+u3.replace(/ /g,'_')+'.pdf','medical_claims_2026.csv',
+    'revenue_by_region.xlsx','ssl_private_keys.pfx','password_vault_export.kdbx',
+    'dossier_disciplinaire_'+u0.replace(/ /g,'_')+'.pdf','merger_acquisition_docs.pdf',
+    'source_code_backup.zip','vpn_credentials_backup.rdp','customer_PII_export.csv',
+    'audit_findings_final.pdf'];
+  const log=$('pub-log');
+  const iv=setInterval(()=>{
+    if(files>=pubNames.length){clearInterval(iv);return;}
+    const f=pubNames[files];
+    const s=Math.floor(Math.random()*50)+2;
+    files++;sizeMB+=s;
+    $('pub-files').textContent=files;
+    $('pub-size').textContent=sizeMB<1024?sizeMB+' MB':(sizeMB/1024).toFixed(1)+' GB';
+    const ln=document.createElement('div');
+    ln.style.cssText='color:#ff1744;font-family:"JetBrains Mono",monospace;font-size:10px;padding:1px 0';
+    ln.textContent='[PUBLISHED] '+f+' ('+s+' MB)';
+    log.appendChild(ln);log.scrollTop=log.scrollHeight;
+  },4000);
+}
+
+/* ── Tabs ── */
+document.querySelectorAll('.p-tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.p-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');$('p-'+t.dataset.p).classList.add('active');
+  });
+});
+
+/* ── FAQ ── */
+document.querySelectorAll('.faq-q').forEach(q=>{
+  q.addEventListener('click',()=>q.parentElement.classList.toggle('open'));
+});
+
+/* ── Tree ── */
+function buildTree(){
+  const tree=$('data-tree');
+  const fs=window._treeSrvFS||'FS01';
+  const exch=window._treeSrvEXCH||'EXCH01';
+  const sql=window._treeSrvSQL||'SQL01';
+  const dc=window._treeSrvDC||'DC01';
+  const veeam=window._treeSrvVEEAM||'VEEAM01';
+
+  // Build user mailbox entries from config
+  const mailboxes=[];
+  if(CFG&&CFG.users){
+    CFG.users.slice(0,5).forEach(u=>{
+      const role=u.role||'User';
+      mailboxes.push(role+'_'+u.login+'_mailbox.pst ('+(1+Math.floor(Math.random()*4))+'.'+Math.floor(Math.random()*9)+' GB)');
+    });
+  }
+  if(mailboxes.length===0){
+    mailboxes.push('CEO_mailbox_full.pst (4.2 GB)','CFO_mailbox_full.pst (3.8 GB)','CTO_mailbox_full.pst (2.9 GB)','HR_Director_mailbox.pst (1.7 GB)','Legal_Counsel_mailbox.pst (2.1 GB)');
+  }
+
+  const dirs={};
+  dirs['\\\\'+fs+'\\Shared\\Finance']=['accounts_payable_2026.xlsx (14 MB)','revenue_by_quarter.xlsx (3.2 MB)','bank_statements_Jan-Sep_2026.pdf (67 MB)','wire_transfer_log.csv (890 KB)','tax_filing_2025_complete.zip (124 MB)','payroll_september_2026.xlsx (5.1 MB)'];
+  dirs['\\\\'+fs+'\\Shared\\HR']=['employee_master_list.xlsx (8.4 MB)','salary_bands_2026.xlsx (2.1 MB)','background_checks_folder.zip (234 MB)','medical_claims_2026.csv (12 MB)','termination_records.docx (1.8 MB)','org_chart_confidential.pptx (4.5 MB)'];
+  dirs['\\\\'+fs+'\\Shared\\Legal']=['pending_litigation_dossier.pdf (89 MB)','NDA_all_signed.zip (156 MB)','regulatory_compliance_audit.docx (3.4 MB)','patent_portfolio.xlsx (7.2 MB)','board_resolutions_2026.pdf (12 MB)'];
+  dirs['\\\\'+exch+'\\PST-Backups']=mailboxes;
+  dirs['\\\\'+sql+'\\Exports']=['customers_full_dump_20260918.sql (18 GB)','orders_2026.sql (7.4 GB)','user_credentials_hash.csv (890 MB)','product_catalog.sql (2.3 GB)'];
+  dirs['\\\\'+dc+'\\SYSVOL\\Policies']=['GPO_password_policy.xml (45 KB)','AD_users_export.csv (1.2 MB)','service_accounts_list.xlsx (234 KB)','domain_admin_members.txt (12 KB)','certificate_authority_backup.pfx (8 KB)'];
+  dirs['\\\\'+veeam+'\\Backup\\Jobs']=[dc+'_full_20260917.vbk [DELETED]',fs+'_full_20260917.vbk [DELETED]',sql+'_full_20260917.vbk [DELETED]',exch+'_full_20260917.vbk [DELETED]','Backup_catalog [CORRUPTED]'];
+  dirs['D:\\Shares\\IT\\Configs']=['firewall_rules_export.conf (234 KB)','vpn_client_configs.zip (1.2 MB)','network_topology.dwg (8.9 MB)','ssl_private_keys.pfx (12 KB)','password_vault_export.kdbx (456 KB)'];
+
+  // User personal folders from config
+  if(CFG&&CFG.users){
+    CFG.users.slice(0,6).forEach(u=>{
+      const login=u.login||'user';
+      const name=u.name||login;
+      const dept=u.dept||'General';
+      dirs['C:\\Users\\'+login+'\\Documents']=[
+        'CV_'+name.replace(/ /g,'_')+'.pdf (245 KB)',
+        'fiche_paie_octobre_2026.pdf (89 KB)',
+        'notes_reunion_'+dept.toLowerCase().replace(/ /g,'_')+'.docx (1.2 MB)',
+        'passwords_perso.txt (2 KB)',
+        'photos_vacances.zip ('+(Math.floor(Math.random()*500)+100)+' MB)'
+      ];
+    });
+  }
+
+  for(const[dir,files]of Object.entries(dirs)){
+    const d=document.createElement('div');d.className='tree-dir';d.textContent=dir;
+    d.addEventListener('click',()=>d.classList.toggle('open'));
+    const ch=document.createElement('div');ch.className='tree-ch';
+    files.forEach(f=>{const fi=document.createElement('div');fi.className='tree-file';fi.textContent=f;ch.appendChild(fi)});
+    tree.appendChild(d);tree.appendChild(ch);
+  }
+}
+
+/* ── Upload ── */
+$('upload-a').addEventListener('click',()=>{
+  const a=$('upload-a');
+  a.textContent='⏳ Uploading file... please wait';a.style.borderColor='#ffd600';a.style.color='#ffd600';
+  setTimeout(()=>{a.textContent='⚠ Error: Server timeout. Try again later.';a.style.borderColor='#ff1744';a.style.color='#ff1744'},3000);
+});
+
+/* ── Chat ── */
+function getReplies(){
+  const company=cfgVal('global.company','your organization');
+  const edr=cfgVal('global.edrName','Microsoft Defender for Endpoint');
+  const u0=cfgUser(0,'name','the CEO');
+  const u1=cfgUser(1,'name','the CFO');
+  const u0r=cfgUser(0,'role','executive');
+  const u1r=cfgUser(1,'role','manager');
+  return[
+    "Understood. What is "+company+"'s annual revenue? This will help us determine a fair price.",
+    "We have analyzed "+company+"'s network. All exfiltrated data includes financial records, employee PII, customer databases, and email archives including "+u0+"'s mailbox.",
+    "The deadline is firm. After expiration, the price doubles and data publication begins within 24 hours on our TOR blog.",
+    "We can provide a test decryption. Upload one file (max 1 MB) through the Test Decrypt tab.",
+    "Your backups have been wiped. We disabled your "+edr+" on all endpoints before deploying the payload. We had access to "+company+"'s infrastructure for 11 days. We have "+u0+"'s and "+u1+"'s complete mailboxes.",
+    "Negotiation window closes in 18 hours. After that, the listed price is final.",
+    "We are professionals. Payment guarantees full decryption + data deletion. We have a reputation to maintain. In 5 years, not a single client has been left dissatisfied.",
+    "Your cyber insurance carrier can be contacted. Most policies cover ransomware payments. We recommend involving them quickly.",
+    "If we do not hear back within 12 hours, we will publish "+u0+"'s emails and "+company+"'s HR data including salary records of all employees as proof on our blog.",
+    "We also have personal documents from "+u0+" ("+u0r+") and "+u1+" ("+u1r+"). Do not test our patience."
+  ];
+}
+let ri=0;
+function sendMsg(){
+  const inp=$('chat-in'),msg=inp.value.trim();if(!msg)return;
+  const log=$('chat-log');
+  const u=document.createElement('div');u.className='chat-b usr';
+  u.innerHTML='<div class="who">You</div>'+msg.replace(/</g,'&lt;');
+  log.appendChild(u);inp.value='';log.scrollTop=log.scrollHeight;
+  setTimeout(()=>{
+    const b=document.createElement('div');b.className='chat-b bot';
+    const reps=getReplies();
+    b.innerHTML='<div class="who">LockBit Support</div>'+reps[ri%reps.length];
+    log.appendChild(b);log.scrollTop=log.scrollHeight;ri++;
+  },1500+Math.random()*2500);
+}
+$('chat-btn').addEventListener('click',sendMsg);
+$('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
+
+})();
+</script>
+</body>
+</html>

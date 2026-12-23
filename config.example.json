@@ -1,0 +1,80 @@
+{
+    "global": {
+        "company": "ACME Corp",
+        "industry": "Manufacturing",
+        "domain": "corp.local",
+        "domainShort": "CORP",
+        "network": "10.0.0.0/24",
+        "edrName": "Microsoft Defender for Endpoint"
+    },
+    "users": [
+        {
+            "name": "Jean Martin",
+            "login": "j.martin",
+            "email": "j.martin@corp.local",
+            "role": "CFO",
+            "dept": "Finance",
+            "salary": "95,000"
+        },
+        {
+            "name": "Sophie Dupont",
+            "login": "s.dupont",
+            "email": "s.dupont@corp.local",
+            "role": "HR Director",
+            "dept": "HR",
+            "salary": "82,000"
+        }
+    ],
+    "servers": [
+        {
+            "hostname": "SRV-DC01",
+            "ip": "10.0.0.25",
+            "role": "Domain Controller",
+            "os": "Windows Server 2022"
+        },
+        {
+            "hostname": "SRV-FS01",
+            "ip": "10.0.0.30",
+            "role": "File Server",
+            "os": "Windows Server 2022"
+        }
+    ],
+    "workstations": ["WS-PC001", "WS-PC002", "WS-PC003"],
+    "ransomware": {
+        "group": "LockBit 3.0",
+        "filesEncrypted": 24891,
+        "ransom": "2.8 BTC",
+        "deadlineHours": 72,
+        "timerMinutes": null,
+        "extension": ".lockbit3"
+    },
+    "darkweb": {
+        "group": "ShinyHunters",
+        "dataSize": "890 GB",
+        "records": "12.4M",
+        "price": "$85,000 XMR",
+        "deadline": "October 14, 2026",
+        "cve": "CVE-2026-1847",
+        "categories": ["Customer Database", "Employee Records", "Financial Documents", "Email Archives", "Source Code"]
+    },
+    "reverseshell": {
+        "attackerIP": "185.247.71.42",
+        "country": "RU",
+        "cve": "CVE-2026-21412",
+        "victimUser": "j.martin",
+        "victimPC": "WS-PC003",
+        "desktopFiles": ["Budget_2027.xlsx", "Passwords.txt", "Contrat_Confidentiel.pdf"]
+    },
+    "adfailure": {
+        "loginUser": "admin.svc",
+        "dcName": "DC01",
+        "services": ["DNS", "Group Policy", "Netlogon", "Exchange", "SQL Server", "Veeam", "DHCP", "Certificate Services"]
+    },
+    "urls": {
+        "ransomware": "abc1",
+        "darkweb": "def2",
+        "reverseshell": "ghi3",
+        "adfailure": "jkl4",
+        "random": "rnd1"
+    }
+}

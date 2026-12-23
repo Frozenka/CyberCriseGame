@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>Windows Update</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{color-scheme:dark}
+  html,body{height:100%}
+
+  body{
+    background:#000;
+    color:#fff;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    overflow:hidden;
+    user-select:none;
+    cursor:default;
+  }
+
+  /* -- STEP 1: FAKE WINDOWS ERROR POPUP -- */
+  #launcher{
+    position:fixed;inset:0;z-index:100;
+    background:linear-gradient(135deg,#001a2e 0%,#000e1a 100%);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .win-popup{
+    background:#2d2d2d;border-radius:8px;
+    width:460px;max-width:92vw;
+    box-shadow:0 8px 40px rgba(0,0,0,.6);
+    overflow:hidden;animation:win-in .25s ease-out;
+  }
+  @keyframes win-in{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+  .win-tb{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px;background:#1f1f1f;
+  }
+  .win-tb-left{display:flex;align-items:center;gap:8px}
+  .win-tb span{font-size:12px;color:#999}
+  .win-x{
+    width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+    border:none;background:transparent;color:#999;font-size:14px;
+    border-radius:4px;cursor:pointer;transition:background .12s;
+  }
+  .win-x:hover{background:#c42b1c;color:#fff}
+  .win-body{padding:24px 28px;display:flex;gap:18px;align-items:flex-start}
+  .win-shield{flex-shrink:0;width:40px;height:40px}
+  .win-txt h3{font-size:14px;font-weight:600;color:#fff;margin-bottom:8px}
+  .win-txt p{font-size:13px;color:#aaa;line-height:1.6}
+  .win-txt .ecode{font-size:11px;color:#555;margin-top:10px}
+  .win-ft{padding:14px 28px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #3a3a3a}
+  .win-btn{
+    font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;
+    padding:6px 28px;border-radius:4px;cursor:pointer;
+    border:1px solid #555;background:#2d2d2d;color:#fff;transition:background .12s;
+  }
+  .win-btn:hover{background:#3a3a3a}
+  .win-btn.primary{background:#4cc2ff;color:#000;border-color:#4cc2ff;font-weight:600}
+  .win-btn.primary:hover{background:#3ab0e8}
+
+  /* -- STEP 2: WINDOWS LOCK SCREEN -- */
+  #lockscreen{
+    position:fixed;inset:0;z-index:99;
+    background:linear-gradient(180deg,#001526 0%,#000a14 100%);
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .lock-time{font-size:96px;font-weight:200;color:#fff;letter-spacing:-2px;margin-bottom:4px}
+  .lock-date{font-size:16px;color:rgba(255,255,255,.7);margin-bottom:60px;font-weight:300}
+  .lock-avatar{
+    width:120px;height:120px;border-radius:50%;
+    background:#2a4a6b;display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;
+  }
+  .lock-avatar svg{width:60px;height:60px;fill:rgba(255,255,255,.6)}
+  .lock-user{font-size:18px;color:#fff;margin-bottom:20px;font-weight:400}
+  .lock-input-wrap{position:relative;width:280px;margin-bottom:12px}
+  .lock-input{
+    width:100%;padding:10px 40px 10px 14px;
+    background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.15);
+    border-radius:4px;color:#fff;font-size:14px;font-family:inherit;
+    outline:none;
+  }
+  .lock-input::placeholder{color:rgba(255,255,255,.4)}
+  .lock-arrow{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:32px;height:32px;border-radius:4px;
+    background:rgba(255,255,255,.1);border:none;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    font-size:16px;
+  }
+  .lock-error{
+    color:#ff6b6b;font-size:13px;min-height:20px;
+    margin-bottom:8px;text-align:center;width:320px;
+  }
+  .lock-status{
+    position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+    display:flex;gap:20px;
+  }
+  .lock-status-item{
+    display:flex;align-items:center;gap:6px;
+    font-size:12px;color:rgba(255,255,255,.5);
+  }
+  .lock-status-icon{font-size:14px}
+  .lock-network-warn{
+    color:#ff6b6b;font-size:12px;
+    position:fixed;bottom:60px;left:50%;transform:translateX(-50%);
+    text-align:center;width:400px;
+  }
+
+  /* -- STEP 3: ERROR CASCADE -- */
+  #error-cascade{
+    position:fixed;inset:0;z-index:98;
+    background:#0078d4;
+    display:none;
+  }
+  .desktop-bg{
+    width:100%;height:100%;
+    background:linear-gradient(135deg,#001a2e 0%,#000e1a 100%);
+    position:relative;
+  }
+  .taskbar{
+    position:fixed;bottom:0;left:0;right:0;height:48px;
+    background:rgba(32,32,32,.95);
+    backdrop-filter:blur(20px);
+    display:flex;align-items:center;
+    padding:0 8px;z-index:50;
+    border-top:1px solid rgba(255,255,255,.05);
+  }
+  .taskbar-start{
+    width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    border-radius:4px;cursor:pointer;
+  }
+  .taskbar-start:hover{background:rgba(255,255,255,.08)}
+  .taskbar-search{
+    height:32px;background:rgba(255,255,255,.05);border-radius:4px;
+    display:flex;align-items:center;padding:0 12px;gap:8px;
+    color:rgba(255,255,255,.4);font-size:12px;width:200px;margin-left:8px;
+  }
+  .taskbar-right{
+    margin-left:auto;display:flex;align-items:center;gap:4px;
+    font-size:12px;color:rgba(255,255,255,.7);padding-right:12px;
+  }
+  .taskbar-icon{
+    width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+    border-radius:4px;font-size:14px;
+  }
+
+  .win-error{
+    position:absolute;
+    background:#2d2d2d;border-radius:8px;
+    min-width:380px;max-width:480px;
+    box-shadow:0 8px 40px rgba(0,0,0,.5);
+    animation:err-in .2s ease-out;
+    z-index:60;
+  }
+  @keyframes err-in{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+  .err-tb{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 10px;background:#1f1f1f;border-radius:8px 8px 0 0;
+  }
+  .err-tb-left{display:flex;align-items:center;gap:6px}
+  .err-tb-icon{width:16px;height:16px}
+  .err-tb span{font-size:12px;color:#999}
+  .err-x{
+    width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+    border:none;background:transparent;color:#999;font-size:12px;
+    border-radius:4px;cursor:pointer;
+  }
+  .err-x:hover{background:#c42b1c;color:#fff}
+  .err-body{padding:20px 24px;display:flex;gap:16px;align-items:flex-start}
+  .err-icon{flex-shrink:0;font-size:32px}
+  .err-content h4{font-size:13px;font-weight:600;color:#fff;margin-bottom:6px}
+  .err-content p{font-size:12px;color:#aaa;line-height:1.6;margin-bottom:4px}
+  .err-content .err-code{font-size:11px;color:#666;margin-top:6px}
+  .err-footer{
+    padding:10px 24px;display:flex;justify-content:flex-end;gap:6px;
+    border-top:1px solid #3a3a3a;
+  }
+  .err-btn{
+    font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;
+    padding:5px 20px;border-radius:4px;cursor:pointer;
+    border:1px solid #555;background:#2d2d2d;color:#fff;
+  }
+  .err-btn:hover{background:#3a3a3a}
+
+  .notif-toast{
+    position:fixed;right:16px;
+    background:#2d2d2d;border-radius:8px;
+    width:360px;padding:14px 18px;
+    box-shadow:0 4px 24px rgba(0,0,0,.4);
+    border-left:3px solid #ff4444;
+    animation:toast-in .3s ease-out;
+    z-index:70;
+  }
+  @keyframes toast-in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+  .notif-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .notif-app{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px}
+  .notif-title{font-size:13px;font-weight:600;color:#fff}
+  .notif-body{font-size:12px;color:#aaa;line-height:1.5}
+
+  /* -- STEP 4: BSOD -- */
+  #bsod{
+    position:fixed;inset:0;z-index:97;
+    background:#0078d4;
+    display:none;flex-direction:column;
+    align-items:flex-start;justify-content:center;
+    padding:10% 15%;
+  }
+  .bsod-sad{font-size:120px;margin-bottom:24px}
+  .bsod-msg{font-size:28px;font-weight:300;margin-bottom:16px}
+  .bsod-sub{font-size:14px;color:rgba(255,255,255,.8);line-height:1.8;margin-bottom:32px;max-width:600px}
+  .bsod-pct{font-size:14px;color:rgba(255,255,255,.8);margin-bottom:16px}
+  .bsod-spinner{
+    width:28px;height:28px;border:3px solid rgba(255,255,255,.2);
+    border-top-color:#fff;border-radius:50%;
+    animation:bsod-spin 1s linear infinite;
+    margin-bottom:40px;
+  }
+  @keyframes bsod-spin{to{transform:rotate(360deg)}}
+  .bsod-qr{display:flex;align-items:flex-start;gap:16px;margin-top:20px}
+  .bsod-qr-box{
+    width:80px;height:80px;background:#fff;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    padding:4px;
+  }
+  .bsod-qr-info{font-size:11px;color:rgba(255,255,255,.6);line-height:1.7}
+  .bsod-stop{font-size:12px;color:rgba(255,255,255,.7);margin-top:8px}
+
+  /* -- ESC DENIED POPUP -- */
+  #esc-popup{
+    position:fixed;inset:0;z-index:9999;
+    background:rgba(0,0,0,.92);
+    display:none;align-items:center;justify-content:center;
+    animation:esc-in .15s ease-out;
+  }
+  @keyframes esc-in{from{opacity:0}to{opacity:1}}
+  .esc-box{
+    background:#1a1a2e;border:2px solid #0078d4;border-radius:8px;
+    padding:32px 48px;text-align:center;max-width:460px;
+    box-shadow:0 0 60px rgba(0,120,212,.25);
+  }
+  .esc-box .ico{font-size:48px;margin-bottom:16px}
+  .esc-box h2{font-size:18px;color:#ff4444;letter-spacing:2px;margin-bottom:12px}
+  .esc-box p{font-size:12px;color:#888;line-height:1.7;margin-bottom:4px}
+
+  @media(max-width:600px){
+    .lock-time{font-size:64px}
+    .win-error{min-width:300px;max-width:90vw}
+    .notif-toast{width:90vw;right:5vw}
+    #bsod{padding:8% 8%}
+    .bsod-sad{font-size:80px}
+    .bsod-msg{font-size:22px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ESC DENIED POPUP -->
+<div id="esc-popup">
+  <div class="esc-box">
+    <div class="ico">&#9888;</div>
+    <h2>SYSTEM FAILURE</h2>
+    <p>Escape is disabled. Domain controller is unreachable.</p>
+    <p style="color:#555;font-size:11px;margin-top:12px">CRITICAL_SERVICE_FAILED - Contact your system administrator.</p>
+  </div>
+</div>
+
+<!-- STEP 1: FAKE WINDOWS ERROR -->
+<div id="launcher">
+  <div class="win-popup">
+    <div class="win-tb">
+      <div class="win-tb-left">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 3L7.5 1v6.5H1.5V3zm0 10V8h6v6.5L1.5 13zm7-12L14.5 3v4.5H8.5V1zm0 7.5h6V13l-6 1.5V8.5z" fill="#0078D4"/></svg>
+        <span>Windows Security</span>
+      </div>
+      <button class="win-x" id="win-close">&#10005;</button>
+    </div>
+    <div class="win-body">
+      <div class="win-shield">
+        <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#FFC107"/><text x="20" y="27" text-anchor="middle" font-size="24" font-weight="700" fill="#000">!</text></svg>
+      </div>
+      <div class="win-txt">
+        <h3>Active Directory Domain Services</h3>
+        <p>A critical domain controller failure has been detected. Authentication services are unavailable. Immediate action required.</p>
+        <div class="ecode">Error code: 0x000006D9 - NETLOGON_TRUST_FAILURE</div>
+      </div>
+    </div>
+    <div class="win-ft">
+      <button class="win-btn" id="btn-dismiss">Dismiss</button>
+      <button class="win-btn primary" id="btn-go">View details</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: LOCK SCREEN -->
+<div id="lockscreen">
+  <div class="lock-time" id="lock-time">10:47</div>
+  <div class="lock-date" id="lock-date">Wednesday, October 9</div>
+  <div class="lock-avatar">
+    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+  </div>
+  <div class="lock-user">CORP\admin.svc</div>
+  <div class="lock-input-wrap">
+    <input type="password" class="lock-input" id="lock-pwd" placeholder="Password" disabled>
+    <button class="lock-arrow" id="lock-go">&#10132;</button>
+  </div>
+  <div class="lock-error" id="lock-error"></div>
+  <div class="lock-network-warn" id="lock-net-warn"></div>
+  <div class="lock-status">
+    <div class="lock-status-item"><span class="lock-status-icon">&#128274;</span> Sign-in options</div>
+    <div class="lock-status-item" id="lock-wifi"><span class="lock-status-icon">&#9888;</span> <span id="lock-wifi-txt">No network</span></div>
+    <div class="lock-status-item"><span class="lock-status-icon">&#9211;</span></div>
+  </div>
+</div>
+
+<!-- STEP 3: ERROR CASCADE (Desktop with popups) -->
+<div id="error-cascade">
+  <div class="desktop-bg" id="desktop">
+    <div class="taskbar">
+      <div class="taskbar-start">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M1.5 3L7.5 1v6.5H1.5V3zm0 10V8h6v6.5L1.5 13zm7-12L14.5 3v4.5H8.5V1zm0 7.5h6V13l-6 1.5V8.5z" fill="#fff"/></svg>
+      </div>
+      <div class="taskbar-search">&#128269; Search</div>
+      <div class="taskbar-right">
+        <div class="taskbar-icon">&#128266;</div>
+        <div class="taskbar-icon" id="tb-wifi" style="color:#ff4444">&#9888;</div>
+        <span id="tb-time">10:47</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 4: BSOD -->
+<div id="bsod">
+  <div class="bsod-sad">:(</div>
+  <div class="bsod-msg">Your PC ran into a problem and needs to restart.</div>
+  <div class="bsod-sub">We're just collecting some error info, and then we'll restart for you.</div>
+  <div class="bsod-pct" id="bsod-pct">0% complete</div>
+  <div class="bsod-spinner"></div>
+  <div class="bsod-qr">
+    <div class="bsod-qr-box">
+      <svg viewBox="0 0 60 60" fill="#000"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="4" y="4" width="5" height="5"/><rect x="11" y="4" width="5" height="5"/><rect x="4" y="11" width="5" height="5"/><rect x="42" y="2" width="16" height="16" rx="2"/><rect x="44" y="4" width="5" height="5"/><rect x="51" y="4" width="5" height="5"/><rect x="44" y="11" width="5" height="5"/><rect x="2" y="42" width="16" height="16" rx="2"/><rect x="4" y="44" width="5" height="5"/><rect x="11" y="44" width="5" height="5"/><rect x="4" y="51" width="5" height="5"/><rect x="22" y="4" width="4" height="4"/><rect x="28" y="4" width="4" height="4"/><rect x="34" y="4" width="4" height="4"/><rect x="22" y="10" width="4" height="4"/><rect x="34" y="10" width="4" height="4"/><rect x="22" y="22" width="4" height="4"/><rect x="28" y="28" width="4" height="4"/><rect x="34" y="22" width="4" height="4"/><rect x="44" y="22" width="4" height="4"/><rect x="50" y="28" width="4" height="4"/><rect x="22" y="34" width="4" height="4"/><rect x="28" y="40" width="4" height="4"/><rect x="34" y="34" width="4" height="4"/><rect x="44" y="44" width="4" height="4"/><rect x="50" y="50" width="4" height="4"/></svg>
+    </div>
+    <div class="bsod-qr-info">
+      For more information about this issue and possible fixes, visit<br>
+      https://www.windows.com/stopcode<br><br>
+      If you call a support person, give them this info:<br>
+      <div class="bsod-stop">Stop code: CRITICAL_SERVICE_FAILED</div>
+      <div class="bsod-stop">What failed: ntds.sys, lsass.exe, netlogon.dll</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(async function(){
+'use strict';
+
+const $=id=>document.getElementById(id);
+
+// -- Load config from admin panel --
+let CFG={global:{company:'ACME Corp',domain:'corp.local',domainShort:'CORP',network:'10.0.0.0/24'},users:[],servers:[],workstations:[],adfailure:{loginUser:'admin.svc',dcName:'DC01',services:[]}};
+try{
+  const r=await fetch('config.json?t='+Date.now());
+  if(r.ok){const d=await r.json();if(d&&d.global)CFG=d;}
+}catch(e){}
+
+const G=CFG.global;
+const AD=CFG.adfailure||{};
+const DOM=G.domain||'corp.local';
+const DOMS=G.domainShort||'CORP';
+const DC=AD.dcName||'DC01';
+const DCFQDN=DC+'.'+DOM;
+const LOGINUSER=AD.loginUser||'admin.svc';
+const DC2=(CFG.servers||[]).filter(s=>s.role&&s.role.toLowerCase().includes('domain')).map(s=>s.hostname);
+const DC2NAME=DC2.length>1?DC2[1]:'SRV-DC02';
+const SQLSVC=(CFG.users||[]).find(u=>u.role&&u.role.toLowerCase().includes('sql'));
+const SQLACCT=SQLSVC?DOMS+'\\'+SQLSVC.login:DOMS+'\\svc_sql';
+const NET=G.network||'10.0.0.0/24';
+const DCDN='DC='+DOM.split('.').join(',DC=');
+
+// Apply config to static DOM
+document.querySelector('.lock-user').textContent=DOMS+'\\'+LOGINUSER;
+
+// -- Disable right-click, dev tools shortcuts --
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  // AltGr reports ctrl+alt on Windows: let it through so @ and # can be typed
+  if(e.getModifierState('AltGraph'))return;
+  const k=(e.key||'').toLowerCase();
+  if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&['a','c','v','x','z'].includes(k))return;
+  if(!simStarted&&(k==='f5'||(e.ctrlKey&&k==='r')))return;
+  if(/^f\d+$/.test(k)||e.ctrlKey||e.altKey||e.metaKey||k==='meta'||k==='os')e.preventDefault();
+});
+
+// -- Fullscreen + Keyboard Lock --
+let simStarted=false;
+
+function goFS(){
+  document.documentElement.requestFullscreen().catch(()=>{});
+}
+
+let wakeLock=null;
+async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+
+document.addEventListener('fullscreenchange',async()=>{
+  if(document.fullscreenElement){
+    if(navigator.keyboard&&navigator.keyboard.lock){
+      try{await navigator.keyboard.lock()}catch(e){}
+    }
+    reqWake();
+  }else{
+    if(navigator.keyboard&&navigator.keyboard.unlock){navigator.keyboard.unlock()}
+    if(wakeLock){try{await wakeLock.release();wakeLock=null}catch(e){}}
+    if(simStarted) setTimeout(goFS,150);
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&simStarted&&!document.fullscreenElement) setTimeout(goFS,150);
+});
+window.addEventListener('focus',()=>{
+  if(simStarted&&!document.fullscreenElement) setTimeout(goFS,200);
+});
+// Browsers refuse fullscreen without a user gesture, so any click or key restores it
+['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{
+  if(simStarted&&!document.fullscreenElement)goFS();
+},true));
+
+// Ctrl+Shift+Q = exit fullscreen (for exercise facilitator)
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.shiftKey&&(e.key==='q'||e.key==='Q')){
+    e.preventDefault();
+    simStarted=false;
+    if(document.fullscreenElement) document.exitFullscreen();
+    if(navigator.keyboard&&navigator.keyboard.unlock) navigator.keyboard.unlock();
+    return;
+  }
+});
+
+// ESC key -> show SYSTEM FAILURE popup
+let escTimer=null;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&simStarted){
+    e.preventDefault();e.stopPropagation();
+    $('esc-popup').style.display='flex';
+    clearTimeout(escTimer);
+    escTimer=setTimeout(()=>{$('esc-popup').style.display='none'},2200);
+    if(!document.fullscreenElement)goFS();
+  }
+});
+
+// -- Update lock screen time --
+function updateTime(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  $('lock-time').textContent=h+':'+m;
+  $('tb-time').textContent=h+':'+m;
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('lock-date').textContent=days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate();
+}
+updateTime();
+
+// -- Step 1 -> Step 2: Launch sim --
+function launchSim(){
+  simStarted=true;
+  $('launcher').style.display='none';
+  $('lockscreen').style.display='flex';
+  goFS();
+  runLockScreen();
+}
+$('btn-go').addEventListener('click',launchSim);
+$('btn-dismiss').addEventListener('click',launchSim);
+$('win-close').addEventListener('click',launchSim);
+
+// -- Step 2: Lock screen login attempts --
+function runLockScreen(){
+  const errors=[
+    'The trust relationship between this workstation and the primary domain failed.',
+    'The system cannot contact a domain controller to service the authentication request.',
+    'There are currently no logon servers available to service the logon request.',
+    'The security database on the server does not have a computer account for this workstation trust relationship.',
+    'An error occurred during logon: The RPC server is unavailable.',
+    'The domain controller for domain '+DOM.toUpperCase()+' is not responding. DNS resolution failed.',
+  ];
+
+  const netWarns=[
+    '',
+    'Warning: Domain controller '+DCFQDN+' is unreachable',
+    'Warning: DNS server '+((CFG.servers||[]).find(s=>s.role&&s.role.toLowerCase().includes('domain'))||{ip:'10.0.0.25'}).ip+' is not responding',
+    'Critical: All domain controllers are offline',
+    'Critical: Kerberos KDC service unavailable - Ticket granting failed',
+    'Critical: LDAP connection to '+DOM+' refused on port 389',
+  ];
+
+  let attempt=0;
+  $('lock-pwd').disabled=false;
+  $('lock-pwd').focus();
+
+  let cascaded=false;
+  function tryLogin(){
+    if(cascaded)return;
+    if(attempt>=errors.length){
+      cascaded=true;
+      $('lockscreen').style.display='none';
+      $('error-cascade').style.display='block';
+      runErrorCascade();
+      return;
+    }
+    $('lock-pwd').disabled=true;
+    $('lock-pwd').value='';
+    $('lock-error').textContent=errors[attempt];
+    $('lock-net-warn').textContent=netWarns[attempt];
+    if(attempt>=3){
+      $('lock-wifi-txt').textContent='Domain unavailable';
+    }
+    attempt++;
+    setTimeout(()=>{
+      $('lock-pwd').disabled=false;
+      $('lock-pwd').value='';
+      $('lock-pwd').focus();
+    },1800);
+  }
+
+  $('lock-go').addEventListener('click',tryLogin);
+  $('lock-pwd').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin()});
+
+  // Auto-trigger first attempt after a moment
+  setTimeout(()=>{
+    $('lock-pwd').value='P@ssw0rd2026!';
+    setTimeout(tryLogin,600);
+  },1500);
+
+  // Auto-run subsequent attempts
+  let autoAttempt=1;
+  function autoTry(){
+    if(attempt>=errors.length){setTimeout(tryLogin,3000);return;}
+    const passwords=['Admin123!','Corp2026$','Backup@dm1n','Svc_Account!','R00tP@ss'];
+    setTimeout(()=>{
+      if(attempt>=errors.length){setTimeout(tryLogin,3000);return;}
+      $('lock-pwd').value=passwords[autoAttempt%passwords.length]||'password';
+      autoAttempt++;
+      setTimeout(()=>{
+        tryLogin();
+        autoTry();
+      },600);
+    },2800);
+  }
+  setTimeout(autoTry,3000);
+}
+
+// -- Step 3: Error cascade --
+function runErrorCascade(){
+  const desktop=$('desktop');
+  updateTime();
+
+  const wanted=(AD.services||[]).map(s=>s.toLowerCase());
+  const enabled=d=>!d.svc||!wanted.length||wanted.includes(d.svc.toLowerCase());
+
+  const errorDefs=[
+    {
+      title:'DNS Client Service',
+      svc:'DNS',
+      icon:'&#128308;',
+      heading:'DNS Resolution Failure',
+      msg:'Unable to resolve domain '+DOM+'. All configured DNS servers are not responding. Name resolution for the name '+DOM+' timed out after none of the configured DNS servers responded.',
+      code:'Event ID: 1014 - DNS_ERROR_RCODE_SERVER_FAILURE',
+      x:60,y:40
+    },
+    {
+      title:'Group Policy Client',
+      svc:'Group Policy',
+      icon:'&#9888;',
+      heading:'Group Policy Processing Failed',
+      msg:'The processing of Group Policy failed. Windows attempted to retrieve new Group Policy settings for this user or computer. The error was: The network path was not found. Group Policy settings will not be applied until this event is resolved.',
+      code:'Event ID: 1129 - ERROR_NETWORK_PATH_NOT_FOUND',
+      x:120,y:90
+    },
+    {
+      title:'NETLOGON',
+      svc:'Netlogon',
+      icon:'&#128308;',
+      heading:'Netlogon Service Critical Error',
+      msg:'This computer was not able to set up a secure session with a domain controller in domain '+DOMS+' due to the following: The remote procedure call failed. This may lead to authentication problems. Make sure that this computer is connected to the network.',
+      code:'Event ID: 5719 - ERROR_NO_LOGON_SERVERS',
+      x:180,y:50
+    },
+    {
+      title:'Microsoft Exchange Server',
+      svc:'Exchange',
+      icon:'&#128308;',
+      heading:'Exchange Services Stopped',
+      msg:'Microsoft Exchange Information Store service terminated unexpectedly. All mailbox databases have been dismounted. Active Directory topology discovery failed. Exchange cannot locate any Global Catalog servers.',
+      code:'Event ID: 9519 - EXCH_TOPOLOGY_DISCOVERY_FAILED',
+      x:80,y:160
+    },
+    {
+      title:'SQL Server (MSSQLSERVER)',
+      svc:'SQL Server',
+      icon:'&#128308;',
+      heading:'SQL Server Connection Failure',
+      msg:'SQL Server cannot start because it depends on Active Directory Domain Services for Windows Authentication. Service account '+SQLACCT+' failed to authenticate. Login failed for NT AUTHORITY\\SYSTEM.',
+      code:'Event ID: 17806 - SSPI_HANDSHAKE_FAILED',
+      x:240,y:120
+    },
+    {
+      title:'Veeam Backup & Replication',
+      svc:'Veeam',
+      icon:'&#9888;',
+      heading:'Backup Job Failed',
+      msg:'Backup job "'+DC+'-FullBackup" failed with error: Cannot connect to the host ['+DCFQDN+']. Cannot resolve the specified host name. All scheduled backup jobs have been suspended due to infrastructure unavailability.',
+      code:'Error: VBR-0001 - HOST_UNREACHABLE',
+      x:140,y:200
+    },
+    {
+      title:'Windows Time Service',
+      icon:'&#9888;',
+      heading:'Time Synchronization Lost',
+      msg:'The time provider NtpClient was unable to find a domain controller to use as a time source. NtpClient will try again in 15 minutes. Clock skew detected: 847 seconds. Kerberos authentication will fail.',
+      code:'Event ID: 129 - W32TIME_CLOCK_SKEW_CRITICAL',
+      x:300,y:70
+    },
+    {
+      title:'Certificate Services',
+      svc:'Certificate Services',
+      icon:'&#128308;',
+      heading:'PKI Infrastructure Failure',
+      msg:'Active Directory Certificate Services could not process request. The certification authority is not connected to Active Directory. All certificate enrollment and auto-enrollment requests will be denied.',
+      code:'Event ID: 44 - CERTSVC_E_NO_AD_ACCESS',
+      x:200,y:260
+    },
+    {
+      title:'DFS Replication',
+      icon:'&#128308;',
+      heading:'SYSVOL Replication Stopped',
+      msg:'The DFS Replication service stopped replication on volume C:\\. SYSVOL share is no longer being replicated. Group Policy objects cannot be distributed. All domain controllers are reporting journal wrap errors.',
+      code:'Event ID: 2213 - DFSR_JOURNAL_WRAP_ERROR',
+      x:50,y:280
+    },
+    {
+      title:'Security Accounts Manager',
+      icon:'&#128308;',
+      heading:'SAM Database Corruption Detected',
+      msg:'The Security Accounts Manager database contains an inconsistency. The directory service cannot start. DSID-031501D0, problem 2001 (NO_OBJECT). NTDS.DIT file may be corrupted or the database has diverged.',
+      code:'Event ID: 12294 - SAM_DATABASE_CORRUPT - CRITICAL',
+      x:280,y:180
+    }
+  ].filter(enabled);
+
+  const toastDefs=[
+    {app:'System Alert',title:'Domain Controller '+DC,body:'Server is not responding. Last heartbeat: 47 minutes ago. All FSMO roles are unreachable.'},
+    {app:'Active Directory',title:'Replication Failure',body:'AD Replication has failed for 2 hours. USN rollback detected on '+DC2NAME+'. Lingering objects detected in partition '+DCDN+'.'},
+    {app:'Security Center',title:'Security Alert',body:'LSASS.exe process consuming 98% CPU on all domain-joined workstations. Possible credential cache corruption.'},
+    {app:'SCCM',title:'Configuration Manager',body:'All management points are offline. Client health evaluation cannot be completed. 2,847 endpoints reporting as unmanaged.'},
+    {app:'DHCP Server',svc:'DHCP',title:'Scope Exhaustion',body:'DHCP scope '+NET+' has exhausted available addresses. No new leases can be issued. 312 clients have lost connectivity.'},
+    {app:'Monitoring',title:'Nagios Critical',body:'147 services in CRITICAL state. 23 hosts DOWN. Network monitoring dashboard shows complete infrastructure failure.'},
+  ].filter(enabled);
+
+  let errorIdx=0;
+  let toastIdx=0;
+
+  function showError(){
+    if(errorIdx>=errorDefs.length){
+      setTimeout(showBSOD,2000);
+      return;
+    }
+    const def=errorDefs[errorIdx];
+    const el=document.createElement('div');
+    el.className='win-error';
+    el.style.left=def.x+'px';
+    el.style.top=def.y+'px';
+    el.innerHTML=`
+      <div class="err-tb">
+        <div class="err-tb-left">
+          <svg class="err-tb-icon" viewBox="0 0 16 16" fill="none"><path d="M1.5 3L7.5 1v6.5H1.5V3zm0 10V8h6v6.5L1.5 13zm7-12L14.5 3v4.5H8.5V1zm0 7.5h6V13l-6 1.5V8.5z" fill="#0078D4"/></svg>
+          <span>${def.title}</span>
+        </div>
+        <button class="err-x">&#10005;</button>
+      </div>
+      <div class="err-body">
+        <div class="err-icon">${def.icon}</div>
+        <div class="err-content">
+          <h4>${def.heading}</h4>
+          <p>${def.msg}</p>
+          <div class="err-code">${def.code}</div>
+        </div>
+      </div>
+      <div class="err-footer">
+        <button class="err-btn">OK</button>
+      </div>
+    `;
+    desktop.appendChild(el);
+    errorIdx++;
+
+    // Schedule next error
+    setTimeout(showError,1200+Math.random()*800);
+  }
+
+  function showToast(){
+    if(toastIdx>=toastDefs.length)return;
+    const def=toastDefs[toastIdx];
+    const el=document.createElement('div');
+    el.className='notif-toast';
+    el.style.top=(60+toastIdx*90)+'px';
+    el.innerHTML=`
+      <div class="notif-header">
+        <span class="notif-app">${def.app}</span>
+      </div>
+      <div class="notif-title">${def.title}</div>
+      <div class="notif-body">${def.body}</div>
+    `;
+    desktop.appendChild(el);
+    toastIdx++;
+    setTimeout(showToast,2500+Math.random()*1500);
+  }
+
+  // Start errors and toasts
+  setTimeout(showError,800);
+  setTimeout(showToast,2000);
+}
+
+// -- Step 4: BSOD --
+function showBSOD(){
+  $('error-cascade').style.display='none';
+  $('bsod').style.display='flex';
+  let pct=0;
+  const iv=setInterval(()=>{
+    pct+=Math.floor(Math.random()*3)+1;
+    if(pct>100)pct=100;
+    $('bsod-pct').textContent=pct+'% complete';
+    if(pct>=100){
+      clearInterval(iv);
+      // Stay on BSOD forever
+    }
+  },800);
+
+  // Fake restart at 100% - just reset to 0 and loop
+  setTimeout(()=>{
+    let cycle=0;
+    setInterval(()=>{
+      if(pct>=100){
+        cycle++;
+        if(cycle<=3){
+          setTimeout(()=>{
+            pct=0;
+            $('bsod-pct').textContent='0% complete';
+          },2000);
+        }
+      }
+    },1000);
+  },30000);
+}
+
+})();
+</script>
+
+</body>
+</html>

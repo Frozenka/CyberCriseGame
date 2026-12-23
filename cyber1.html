@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>Windows Update</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Segoe+UI:wght@400;600&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{color-scheme:dark}
+  html,body{height:100%}
+
+  body{
+    background:#0a0a0a;
+    color:#c8ccd0;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    line-height:1.6;
+    overflow:hidden;
+    user-select:none;
+    cursor:default;
+  }
+
+  ::selection{background:#e040fb;color:#000}
+  ::-webkit-scrollbar{width:5px}
+  ::-webkit-scrollbar-track{background:#0a0a0a}
+  ::-webkit-scrollbar-thumb{background:#222;border-radius:3px}
+
+  /* -- FAKE WINDOWS ERROR -- */
+  #launcher{
+    position:fixed;inset:0;z-index:100;
+    background:linear-gradient(135deg,#001a2e 0%,#000e1a 100%);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .win-popup{
+    background:#2d2d2d;border-radius:8px;
+    width:460px;max-width:92vw;
+    box-shadow:0 8px 40px rgba(0,0,0,.6);
+    font-family:'Segoe UI',system-ui,sans-serif;
+    overflow:hidden;animation:win-in .25s ease-out;
+  }
+  @keyframes win-in{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+  .win-tb{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px;background:#1f1f1f;
+  }
+  .win-tb-left{display:flex;align-items:center;gap:8px}
+  .win-tb span{font-size:12px;color:#999;font-family:'Segoe UI',system-ui,sans-serif}
+  .win-x{
+    width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+    border:none;background:transparent;color:#999;font-size:14px;
+    border-radius:4px;cursor:pointer;transition:background .12s;
+    font-family:'Segoe UI',system-ui,sans-serif;
+  }
+  .win-x:hover{background:#c42b1c;color:#fff}
+  .win-body{padding:24px 28px;display:flex;gap:18px;align-items:flex-start}
+  .win-shield{flex-shrink:0;width:40px;height:40px}
+  .win-txt{font-family:'Segoe UI',system-ui,sans-serif}
+  .win-txt h3{font-size:14px;font-weight:600;color:#fff;margin-bottom:8px}
+  .win-txt p{font-size:13px;color:#aaa;line-height:1.6}
+  .win-txt .ecode{font-size:11px;color:#555;margin-top:10px;font-family:'JetBrains Mono',monospace}
+  .win-ft{padding:14px 28px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #3a3a3a}
+  .win-btn{
+    font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;
+    padding:6px 28px;border-radius:4px;cursor:pointer;
+    border:1px solid #555;background:#2d2d2d;color:#fff;transition:background .12s;
+  }
+  .win-btn:hover{background:#3a3a3a}
+  .win-btn.primary{background:#4cc2ff;color:#000;border-color:#4cc2ff;font-weight:600}
+  .win-btn.primary:hover{background:#3ab0e8}
+
+  /* -- SPLASH -- */
+  #splash{
+    position:fixed;inset:0;z-index:99;background:#000;
+    display:none;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .splash-c{text-align:center}
+  .splash-c .warn{font-size:72px;color:#e040fb;animation:sp 1s ease-in-out infinite;margin-bottom:24px}
+  @keyframes sp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.06)}}
+  .splash-c .msg{
+    font-size:clamp(16px,3.5vw,26px);font-weight:700;
+    color:#e040fb;letter-spacing:3px;margin-bottom:16px;
+  }
+  .splash-c .sub{font-size:12px;color:#444;letter-spacing:1px;margin-bottom:24px}
+  .splash-c .hint{font-size:11px;color:#222;animation:fadep 2s ease-in-out infinite}
+  @keyframes fadep{0%,100%{opacity:.3}50%{opacity:.8}}
+
+  /* -- LOADING ANIMATION -- */
+  #loading{display:none;flex-direction:column;height:100vh;background:#000;align-items:center;justify-content:center}
+  .load-txt{color:#e040fb;font-size:14px;letter-spacing:2px;margin-bottom:20px}
+  .load-bar-o{width:400px;max-width:80vw;height:3px;background:#111;border-radius:2px;overflow:hidden}
+  .load-bar-f{height:100%;width:0;background:linear-gradient(90deg,#e040fb,#7c4dff);transition:width .1s linear}
+  .load-log{margin-top:20px;font-size:11px;color:#333;text-align:center;max-width:600px}
+
+  /* -- MAIN FORUM -- */
+  #forum{display:none;flex-direction:column;height:100vh;background:#0d1117}
+
+  .f-header{
+    background:#161b22;border-bottom:1px solid #30363d;
+    padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+  .f-header-left{display:flex;align-items:center;gap:12px}
+  .f-logo{font-size:22px;font-weight:700;color:#e040fb;letter-spacing:2px}
+  .f-logo span{color:#7c4dff}
+  .f-tagline{font-size:10px;color:#484f58;letter-spacing:1px}
+  .f-stats{display:flex;gap:16px;font-size:11px;color:#484f58}
+  .f-stats b{color:#e040fb}
+  .f-onion{font-size:10px;color:#30363d;word-break:break-all;padding:4px 20px;background:#0d1117;border-bottom:1px solid #1a1f27}
+
+  .f-nav{
+    display:flex;background:#161b22;border-bottom:2px solid #30363d;
+    overflow-x:auto;flex-shrink:0;
+  }
+  .f-nav-item{
+    padding:11px 22px;font-size:12px;font-weight:500;
+    color:#484f58;cursor:pointer;border-bottom:2px solid transparent;
+    margin-bottom:-2px;white-space:nowrap;transition:all .15s;letter-spacing:.5px;
+  }
+  .f-nav-item:hover{color:#c8ccd0}
+  .f-nav-item.active{color:#e040fb;border-bottom-color:#e040fb}
+
+  .f-body{flex:1;overflow-y:auto;padding:16px 20px}
+  .fpane{display:none}
+  .fpane.active{display:block}
+
+  /* -- LEAK POST -- */
+  .leak-banner{
+    background:linear-gradient(135deg,rgba(224,64,251,.08),rgba(124,77,255,.08));
+    border:1px solid rgba(224,64,251,.2);border-left:3px solid #e040fb;
+    border-radius:6px;padding:20px 24px;margin-bottom:20px;
+  }
+  .leak-banner h2{font-size:16px;font-weight:700;color:#e040fb;margin-bottom:6px}
+  .leak-banner .author{font-size:11px;color:#484f58;margin-bottom:12px}
+  .leak-banner .author b{color:#7c4dff}
+  .leak-banner p{font-size:12px;color:#c8ccd0;line-height:1.8}
+
+  .leak-meta{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;margin:20px 0;
+  }
+  .lm-card{
+    background:#161b22;border:1px solid #30363d;border-radius:4px;
+    padding:14px 16px;
+  }
+  .lm-card .lbl{font-size:10px;color:#484f58;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+  .lm-card .val{font-size:14px;font-weight:700;color:#e040fb}
+  .lm-card .val.green{color:#39ff14}
+  .lm-card .val.red{color:#ff1744}
+  .lm-card .val.yellow{color:#ffd600}
+
+  .data-section{
+    background:#161b22;border:1px solid #30363d;border-radius:4px;
+    margin-bottom:12px;overflow:hidden;
+  }
+  .data-section-h{
+    padding:12px 16px;font-size:12px;font-weight:600;
+    display:flex;justify-content:space-between;align-items:center;
+    cursor:pointer;border-bottom:1px solid #30363d;
+  }
+  .data-section-h:hover{background:#1c2129}
+  .data-section-body{padding:0;display:none;max-height:300px;overflow-y:auto}
+  .data-section.open .data-section-body{display:block}
+  .data-section.open .ds-chv{transform:rotate(180deg)}
+  .ds-chv{font-size:10px;color:#484f58;transition:transform .15s}
+
+  .data-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 16px;font-size:11px;border-bottom:1px solid #1a1f27;
+  }
+  .data-row:last-child{border-bottom:none}
+  .data-row:hover{background:#1c2129}
+  .data-row .fname{color:#c8ccd0;flex:1}
+  .data-row .fsize{color:#484f58;margin-left:16px;white-space:nowrap}
+  .data-row .ftag{
+    font-size:9px;padding:2px 8px;border-radius:3px;margin-left:8px;
+    font-weight:600;letter-spacing:.5px;white-space:nowrap;
+  }
+  .ftag.hot{background:rgba(255,23,68,.15);color:#ff1744}
+  .ftag.new{background:rgba(57,255,20,.15);color:#39ff14}
+  .ftag.pii{background:rgba(255,214,0,.15);color:#ffd600}
+
+  /* -- SAMPLE PREVIEW -- */
+  .sample-box{
+    background:#0d1117;border:1px solid #30363d;border-radius:4px;
+    padding:16px;margin-top:16px;font-size:11px;line-height:1.8;
+    color:#6e7681;overflow-x:auto;white-space:pre-wrap;
+  }
+  .sample-box .hdr{color:#e040fb;font-weight:700;margin-bottom:8px;font-size:12px}
+  .sample-box .hl{color:#39ff14}
+  .sample-box .dim{color:#30363d}
+  .sample-box .warn{color:#ff1744}
+
+  /* -- COMMENTS -- */
+  .comment{
+    background:#161b22;border:1px solid #30363d;border-radius:4px;
+    padding:14px 16px;margin-bottom:8px;
+  }
+  .comment .c-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .comment .c-user{font-size:11px;font-weight:600;color:#7c4dff}
+  .comment .c-user.op{color:#e040fb}
+  .comment .c-user.mod{color:#ffd600}
+  .comment .c-badge{font-size:9px;padding:1px 6px;border-radius:3px;margin-left:6px;font-weight:600}
+  .c-badge.rep{background:rgba(57,255,20,.12);color:#39ff14}
+  .c-badge.vip{background:rgba(224,64,251,.12);color:#e040fb}
+  .c-badge.mbadge{background:rgba(255,214,0,.12);color:#ffd600}
+  .comment .c-date{font-size:10px;color:#30363d}
+  .comment .c-body{font-size:12px;color:#8b949e;line-height:1.7}
+
+  /* -- MARKETPLACE -- */
+  .listing{
+    background:#161b22;border:1px solid #30363d;border-radius:4px;
+    padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:10px;
+  }
+  .listing:hover{border-color:#30363d;background:#1c2129}
+  .listing .l-info{flex:1;min-width:200px}
+  .listing .l-title{font-size:13px;font-weight:600;color:#c8ccd0;margin-bottom:4px}
+  .listing .l-seller{font-size:10px;color:#484f58}
+  .listing .l-seller b{color:#7c4dff}
+  .listing .l-desc{font-size:11px;color:#6e7681;margin-top:6px;line-height:1.6}
+  .listing .l-price{
+    font-size:16px;font-weight:700;color:#39ff14;white-space:nowrap;
+  }
+  .listing .l-price .cur{font-size:11px;color:#484f58;font-weight:400}
+
+  /* -- THREAT INTEL -- */
+  .ti-card{
+    background:#161b22;border:1px solid #30363d;border-radius:4px;
+    padding:16px;margin-bottom:10px;
+  }
+  .ti-card .ti-h{font-size:13px;font-weight:600;color:#ff1744;margin-bottom:8px}
+  .ti-card .ti-body{font-size:12px;color:#8b949e;line-height:1.8}
+  .ti-card .ti-tag{
+    display:inline-block;font-size:9px;padding:2px 8px;border-radius:3px;
+    margin-right:6px;margin-top:8px;font-weight:600;
+    background:rgba(255,23,68,.12);color:#ff1744;
+  }
+
+  .f-footer{text-align:center;padding:14px;font-size:10px;color:#1a1f27;border-top:1px solid #1a1f27;margin-top:auto}
+
+  /* -- ESC DENIED -- */
+  #esc-popup{
+    position:fixed;inset:0;z-index:9999;
+    background:rgba(0,0,0,.92);
+    display:none;align-items:center;justify-content:center;
+    animation:esc-in .15s ease-out;
+  }
+  @keyframes esc-in{from{opacity:0}to{opacity:1}}
+  .esc-box{
+    background:#0e0e0e;border:2px solid #e040fb;border-radius:6px;
+    padding:32px 48px;text-align:center;max-width:460px;
+    box-shadow:0 0 60px rgba(224,64,251,.25);
+  }
+  .esc-box .ico{font-size:48px;color:#e040fb;margin-bottom:16px}
+  .esc-box h2{font-size:18px;color:#e040fb;letter-spacing:3px;margin-bottom:12px}
+  .esc-box p{font-size:12px;color:#666;line-height:1.7;margin-bottom:4px}
+
+  @media(max-width:600px){
+    .f-body{padding:12px 14px}
+    .leak-meta{grid-template-columns:1fr}
+    .listing{flex-direction:column;align-items:flex-start}
+    .f-header{padding:10px 14px}
+    .f-stats{flex-wrap:wrap;gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ESC DENIED -->
+<div id="esc-popup">
+  <div class="esc-box">
+    <div class="ico">&#9888;</div>
+    <h2>ACCESS DENIED</h2>
+    <p>Escape is disabled. This session is monitored.</p>
+    <p style="color:#333;font-size:11px;margin-top:12px">BreachForums v4 - Tor Network</p>
+  </div>
+</div>
+
+<!-- FAKE WINDOWS ERROR -->
+<div id="launcher">
+  <div class="win-popup">
+    <div class="win-tb">
+      <div class="win-tb-left">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 3L7.5 1v6.5H1.5V3zm0 10V8h6v6.5L1.5 13zm7-12L14.5 3v4.5H8.5V1zm0 7.5h6V13l-6 1.5V8.5z" fill="#0078D4"/></svg>
+        <span>Microsoft 365 Defender</span>
+      </div>
+      <button class="win-x" id="win-close">&#10005;</button>
+    </div>
+    <div class="win-body">
+      <div class="win-shield">
+        <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#FFC107"/><text x="20" y="27" text-anchor="middle" font-size="24" font-weight="700" fill="#000">!</text></svg>
+      </div>
+      <div class="win-txt">
+        <h3>Microsoft 365 Defender - Data exposure alert</h3>
+        <p>Credentials and sensitive data associated with your organization have been found on an external breach database. Microsoft Threat Intelligence recommends immediate review.</p>
+        <div class="ecode">Alert ID: TI-2026-48291 - DARKWEB_CRED_EXPOSURE</div>
+      </div>
+    </div>
+    <div class="win-ft">
+      <button class="win-btn" id="btn-dismiss">Dismiss</button>
+      <button class="win-btn primary" id="btn-go">Review actions</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-c">
+    <div class="warn">&#9760;</div>
+    <div class="msg">CORPORATE DATA BREACH CONFIRMED</div>
+    <div class="sub">Microsoft Threat Intelligence has identified your data on a dark web marketplace</div>
+    <div class="hint">Click anywhere to continue</div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-txt">CONNECTING TO TOR NETWORK...</div>
+  <div class="load-bar-o"><div class="load-bar-f" id="load-bar"></div></div>
+  <div class="load-log" id="load-log"></div>
+</div>
+
+<!-- MAIN FORUM -->
+<div id="forum">
+  <div class="f-header">
+    <div class="f-header-left">
+      <div>
+        <div class="f-logo">BREACH<span>FORUMS</span></div>
+        <div class="f-tagline">Pair your hacks with a side of data - est. 2022</div>
+      </div>
+    </div>
+    <div class="f-stats">
+      <span>Members: <b>892,437</b></span>
+      <span>Threads: <b>2,341,892</b></span>
+      <span>Online: <b>14,291</b></span>
+    </div>
+  </div>
+  <div class="f-onion">breachforumsav20icphkqdl0ttns4lrw8qcabm6p4937ztnovm1zwdi.onion</div>
+
+  <div class="f-nav">
+    <div class="f-nav-item active" data-p="leak">Leak Post</div>
+    <div class="f-nav-item" data-p="data">Data Browser</div>
+    <div class="f-nav-item" data-p="sample">Sample Preview</div>
+    <div class="f-nav-item" data-p="market">Marketplace</div>
+    <div class="f-nav-item" data-p="comments">Comments</div>
+    <div class="f-nav-item" data-p="intel">Threat Intel</div>
+  </div>
+
+  <div class="f-body">
+    <!-- LEAK POST -->
+    <div class="fpane active" id="p-leak">
+      <div class="leak-banner">
+        <h2>&#9760; [LEAK] ACME Corp - Full Database Dump + Internal Documents (890 GB)</h2>
+        <div class="author">Posted by <b>ShinyHunters</b> - 2026-10-07 14:23 UTC - Views: 47,832 - Replies: 312</div>
+        <p>We are releasing the full database dump and internal documents from <strong>ACME Corporation</strong>. Access was maintained for <strong>23 days</strong> through a compromised VPN endpoint (Fortinet CVE-2026-1847). Exfiltration completed before detection.</p>
+      </div>
+
+      <div class="leak-meta">
+        <div class="lm-card"><div class="lbl">Total Size</div><div class="val">890 GB</div></div>
+        <div class="lm-card"><div class="lbl">Records</div><div class="val">12.4M</div></div>
+        <div class="lm-card"><div class="lbl">Status</div><div class="val green">VERIFIED</div></div>
+        <div class="lm-card"><div class="lbl">Price</div><div class="val yellow">$85,000 XMR</div></div>
+        <div class="lm-card"><div class="lbl">Buyer Count</div><div class="val">3 sold</div></div>
+        <div class="lm-card"><div class="lbl">Free Sample</div><div class="val green">AVAILABLE</div></div>
+        <div class="lm-card"><div class="lbl">Full Leak Date</div><div class="val red">2026-10-14</div></div>
+        <div class="lm-card"><div class="lbl">Attack Vector</div><div class="val">CVE-2026-1847</div></div>
+      </div>
+
+      <div style="background:#161b22;border:1px solid #30363d;border-radius:4px;padding:16px;margin-top:16px">
+        <div style="font-size:12px;font-weight:600;color:#e040fb;margin-bottom:12px">WHAT'S INCLUDED</div>
+        <div style="font-size:12px;color:#8b949e;line-height:2">
+          &#9679; Full customer database (12.4M records) - names, emails, phones, addresses, SSNs<br>
+          &#9679; Employee records (8,200+) - PII, salaries, performance reviews, medical claims<br>
+          &#9679; Financial data - bank statements, wire transfers, tax filings 2022-2026<br>
+          &#9679; Email archives - CEO, CFO, CTO, Legal Counsel (PST exports, 14 GB)<br>
+          &#9679; Source code repositories - proprietary algorithms, API keys, credentials<br>
+          &#9679; Active Directory dump - all user hashes, service accounts, GPO configs<br>
+          &#9679; Network infrastructure - firewall rules, VPN configs, SSL private keys<br>
+          &#9679; Board meeting minutes + M&A documents (Project Phoenix, $340M deal)<br>
+          &#9679; GDPR compliance reports showing known vulnerabilities left unpatched<br>
+          &#9679; Cyber insurance policy details including coverage limits and exclusions
+        </div>
+      </div>
+
+      <div style="background:rgba(255,23,68,.06);border:1px solid rgba(255,23,68,.2);border-radius:4px;padding:16px;margin-top:12px">
+        <div style="font-size:12px;font-weight:600;color:#ff1744;margin-bottom:8px">&#9888; NOTICE TO ACME CORP</div>
+        <div style="font-size:12px;color:#8b949e;line-height:1.8">
+          We attempted to contact your security team via your responsible disclosure program. No response was received after 14 days. The full dataset will be published for free on <strong style="color:#ff1744">October 14, 2026</strong> if no agreement is reached. Contact us via the marketplace chat with your company domain as proof of identity. Clock is ticking.
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA BROWSER -->
+    <div class="fpane" id="p-data">
+      <div style="font-size:12px;color:#484f58;margin-bottom:16px">Browse the leaked data structure. Click folders to expand. Tags indicate data sensitivity.</div>
+      <div id="data-tree"></div>
+    </div>
+
+    <!-- SAMPLE PREVIEW -->
+    <div class="fpane" id="p-sample">
+      <div style="font-size:12px;color:#484f58;margin-bottom:16px">Free sample data published as proof of breach. Redacted for preview - full records available to buyers.</div>
+
+      <div class="sample-box">
+<div class="hdr">--- CUSTOMER DATABASE SAMPLE (50 of 12,401,832 records) ---</div>
+<div class="dim">========================================================================</div>
+<span class="hl">ID</span>       | <span class="hl">FULL NAME</span>              | <span class="hl">EMAIL</span>                          | <span class="hl">SSN</span>
+<div class="dim">--------+------------------------+----------------------------------+-----------</div>
+1048201  | Robert M. Henderson     | r.henderson@outlook.com          | ***-**-4821
+1048202  | Sarah K. Whitfield      | s.whitfield.pro@gmail.com        | ***-**-7734
+1048203  | James T. O'Brien        | jtobrien@yahoo.com               | ***-**-2198
+1048204  | Maria L. Gonzalez       | mlgonzalez.work@gmail.com        | ***-**-5543
+1048205  | David Chen              | d.chen.88@outlook.com            | ***-**-9012
+1048206  | Jennifer A. Williams    | jaw.consulting@gmail.com         | ***-**-3367
+1048207  | Michael R. Patel        | mpatel.dev@protonmail.com        | ***-**-8845
+<div class="dim">  ... 12,401,825 more records ...</div>
+<div class="warn">  [FULL SSN/DOB/ADDRESS AVAILABLE IN PAID VERSION]</div>
+      </div>
+
+      <div class="sample-box" style="margin-top:12px">
+<div class="hdr">--- EMPLOYEE SALARY DATA SAMPLE ---</div>
+<div class="dim">========================================================================</div>
+<span class="hl">EMP_ID</span>  | <span class="hl">NAME</span>                   | <span class="hl">DEPARTMENT</span>    | <span class="hl">SALARY</span>      | <span class="hl">BONUS</span>
+<div class="dim">--------+------------------------+---------------+-------------+--------</div>
+E-00142  | Thomas Wright (CEO)     | Executive      | $892,000/yr  | $340,000
+E-00143  | Claire Dubois (CFO)     | Executive      | $745,000/yr  | $285,000
+E-00144  | Raj Krishnamurthy (CTO) | Executive      | $698,000/yr  | $260,000
+E-00251  | Amanda Foster           | Engineering    | $185,000/yr  | $42,000
+E-00252  | Yuki Tanaka             | Engineering    | $172,000/yr  | $38,000
+E-00401  | Brian McAllister        | Sales          | $124,000/yr  | $67,000
+<div class="dim">  ... 8,194 more records ...</div>
+      </div>
+
+      <div class="sample-box" style="margin-top:12px">
+<div class="hdr">--- ACTIVE DIRECTORY HASH DUMP (PARTIAL) ---</div>
+<div class="dim">========================================================================</div>
+Administrator:500:aad3b435b51404eeaad3b435b51404ee:fc525c9683e8fe067095ba2ddc971889:::
+t.wright:1104:aad3b435b51404eeaad3b435b51404ee:7a21990fcd3d759941e45c490f143d5f:::
+c.dubois:1105:aad3b435b51404eeaad3b435b51404ee:e19ccf75ee54e06b06a5907af13cef42:::
+r.krishnamurthy:1106:aad3b435b51404eeaad3b435b51404ee:b4b9b02e6f09a9bd760f388b67351e2b:::
+svc_backup:1201:aad3b435b51404eeaad3b435b51404ee:31d6cfe0d16ae931b73c59d7e0c089c0:::
+svc_sql:1202:aad3b435b51404eeaad3b435b51404ee:a87f3a337d73085c45f9416be5787d86:::
+<div class="dim">  ... 4,891 more hashes ...</div>
+<div class="warn">  [NTLM HASHES - CRACKABLE WITH HASHCAT]</div>
+      </div>
+
+      <div class="sample-box" style="margin-top:12px">
+<div class="hdr">--- EMAIL EXCERPT - CEO INBOX (Project Phoenix M&A) ---</div>
+<div class="dim">========================================================================</div>
+From: t.wright@acmecorp.com
+To: c.dubois@acmecorp.com, legal@acmecorp.com
+Date: 2026-09-12 09:14:22 UTC
+Subject: RE: Project Phoenix - Final Offer
+
+Claire,
+
+Board approved the revised offer at $340M. We need to close before Q4 earnings
+or the stock price impact will kill the deal. Legal is preparing the LOI for
+signature by Friday.
+
+<span class="warn">DO NOT share this outside the exec team until the 8-K filing.</span>
+
+- Tom
+
+<div class="dim">  ... 23,891 more emails across 5 executive mailboxes ...</div>
+      </div>
+    </div>
+
+    <!-- MARKETPLACE -->
+    <div class="fpane" id="p-market">
+      <div style="font-size:12px;color:#484f58;margin-bottom:16px">Other active listings on BreachForums marketplace. Browse recent data breaches.</div>
+
+      <div class="listing">
+        <div class="l-info">
+          <div class="l-title">&#9760; [SELLING] ACME Corp Full Package - 890 GB</div>
+          <div class="l-seller">Seller: <b>ShinyHunters</b> | Rep: +487 | Verified | Escrow available</div>
+          <div class="l-desc">Complete corporate breach. Customer DB (12.4M), employee data, financials, source code, AD dump, executive emails. CVE-2026-1847 initial access.</div>
+        </div>
+        <div class="l-price">$85,000 <div class="cur">XMR (Monero)</div></div>
+      </div>
+
+      <div class="listing">
+        <div class="l-info">
+          <div class="l-title">[SELLING] EU Banking Platform - 3.2M Cards + CVV</div>
+          <div class="l-seller">Seller: <b>D4rkSide_CC</b> | Rep: +234 | Verified</div>
+          <div class="l-desc">Fresh dump from European payment processor. 3.2M credit/debit cards with full CVV, expiry, billing. 78% valid rate as of Oct 5.</div>
+        </div>
+        <div class="l-price">$120,000 <div class="cur">BTC</div></div>
+      </div>
+
+      <div class="listing">
+        <div class="l-info">
+          <div class="l-title">[SELLING] Healthcare Provider US - 1.8M Patient Records</div>
+          <div class="l-seller">Seller: <b>MedLeaks</b> | Rep: +156 | Escrow only</div>
+          <div class="l-desc">Full patient database including SSN, insurance info, medical history, prescriptions. HIPAA violation goldmine for identity fraud.</div>
+        </div>
+        <div class="l-price">$45,000 <div class="cur">XMR</div></div>
+      </div>
+
+      <div class="listing">
+        <div class="l-info">
+          <div class="l-title">[SELLING] Fortune 500 VPN Credentials - 12,000 Accounts</div>
+          <div class="l-seller">Seller: <b>AccessBroker_X</b> | Rep: +89 | New</div>
+          <div class="l-desc">Working VPN/RDP credentials for 12,000 corporate accounts across multiple Fortune 500 companies. Fortinet, Pulse, Citrix. Updated weekly.</div>
+        </div>
+        <div class="l-price">$8,500 <div class="cur">XMR</div></div>
+      </div>
+
+      <div class="listing">
+        <div class="l-info">
+          <div class="l-title">[FREE] Government Employee Database - Country X</div>
+          <div class="l-seller">Seller: <b>GhostSec</b> | Rep: +312 | Verified</div>
+          <div class="l-desc">430,000 government employee records. Released for political reasons. Names, IDs, departments, salary grades, contact info.</div>
+        </div>
+        <div class="l-price">FREE <div class="cur">Community release</div></div>
+      </div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="fpane" id="p-comments">
+      <div style="font-size:12px;color:#484f58;margin-bottom:16px">Thread replies - 312 comments</div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user op">ShinyHunters</span><span class="c-badge vip">VIP</span><span class="c-badge rep">+487 Rep</span></div>
+          <div class="c-date">2026-10-07 14:23 UTC</div>
+        </div>
+        <div class="c-body">New drop. ACME Corp full breach. 890 GB. 23 days of access before they even noticed. Fortinet VPN was the way in - CVE-2026-1847. Sample is up, DM for bulk pricing if you want the whole thing. Escrow through admin. Free leak on Oct 14 if they don't pay up.</div>
+      </div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user">DataValidator</span><span class="c-badge rep">+234 Rep</span></div>
+          <div class="c-date">2026-10-07 14:41 UTC</div>
+        </div>
+        <div class="c-body">Verified the sample. SSNs check out against public records. Email headers are legit with valid DKIM signatures. AD hashes look fresh. This is real. +1 vouching.</div>
+      </div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user mod">pompompurin</span><span class="c-badge mbadge">ADMIN</span></div>
+          <div class="c-date">2026-10-07 15:02 UTC</div>
+        </div>
+        <div class="c-body">Thread verified by staff. Data sample authenticated. Escrow service enabled for this listing. ShinyHunters is a trusted seller with consistent track record. Standard marketplace rules apply.</div>
+      </div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user">CyberRecon_</span><span class="c-badge rep">+67 Rep</span></div>
+          <div class="c-date">2026-10-07 16:18 UTC</div>
+        </div>
+        <div class="c-body">That M&A email is a goldmine. If this deal hasn't been announced yet, someone could make serious money on stock options before the 8-K drops. SEC is gonna love this one lol</div>
+      </div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user">IAB_Europe</span><span class="c-badge rep">+145 Rep</span></div>
+          <div class="c-date">2026-10-07 17:33 UTC</div>
+        </div>
+        <div class="c-body">Interested in the AD dump specifically. DM sent. Also, their Veeam backups had default creds? Classic. These companies never learn.</div>
+      </div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user">ThreatIntel_Watcher</span></div>
+          <div class="c-date">2026-10-07 19:45 UTC</div>
+        </div>
+        <div class="c-body">Heads up - multiple threat intel feeds are already picking this up. CrowdStrike and Mandiant likely monitoring this thread. ACME's stock dropped 4% in after-hours trading. They know.</div>
+      </div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user op">ShinyHunters</span><span class="c-badge vip">VIP</span></div>
+          <div class="c-date">2026-10-08 02:11 UTC</div>
+        </div>
+        <div class="c-body">Update: 3 buyers so far. ACME's IR team reached out through the form but they're stalling. They have until Oct 14. After that it's free for everyone. Also adding a bonus - found their cyber insurance policy. Coverage is capped at $5M. Their lawyers are going to have fun with this one.</div>
+      </div>
+
+      <div class="comment">
+        <div class="c-top">
+          <div><span class="c-user">GDPR_Nightmare</span><span class="c-badge rep">+89 Rep</span></div>
+          <div class="c-date">2026-10-08 08:44 UTC</div>
+        </div>
+        <div class="c-body">12.4M records with EU citizens in there. GDPR fines alone could be 4% of global turnover. Plus they had a compliance report showing they KNEW about the Fortinet vuln and didn't patch. Regulatory nightmare incoming.</div>
+      </div>
+    </div>
+
+    <!-- THREAT INTEL -->
+    <div class="fpane" id="p-intel">
+      <div style="font-size:12px;color:#484f58;margin-bottom:16px">Aggregated threat intelligence related to this breach</div>
+
+      <div class="ti-card">
+        <div class="ti-h">&#9888; CRITICAL - Active Data Breach in Progress</div>
+        <div class="ti-body">
+          ACME Corporation has suffered a major data breach. Threat actor "ShinyHunters" (tracked as TA-4721) claims 890 GB of exfiltrated data including customer PII, financial records, and proprietary source code. Initial access via Fortinet VPN - CVE-2026-1847 (CVSS 9.8). Dwell time: 23 days. Data is actively being sold on BreachForums.
+        </div>
+        <div class="ti-tag">CVE-2026-1847</div><div class="ti-tag">DATA BREACH</div><div class="ti-tag">CRITICAL</div>
+      </div>
+
+      <div class="ti-card">
+        <div class="ti-h">Timeline of Events</div>
+        <div class="ti-body">
+          <strong style="color:#e040fb">Sep 14, 2026</strong> - Initial access via compromised Fortinet VPN (CVE-2026-1847)<br>
+          <strong style="color:#e040fb">Sep 15-18</strong> - Lateral movement, privilege escalation to Domain Admin<br>
+          <strong style="color:#e040fb">Sep 19-25</strong> - Data exfiltration phase 1 (databases, email archives)<br>
+          <strong style="color:#e040fb">Sep 26 - Oct 02</strong> - Data exfiltration phase 2 (source code, configs, documents)<br>
+          <strong style="color:#e040fb">Oct 05</strong> - ACME SOC detects anomalous outbound traffic, begins investigation<br>
+          <strong style="color:#e040fb">Oct 06</strong> - Threat actor loses access, exfiltration complete<br>
+          <strong style="color:#e040fb">Oct 07</strong> - Data listed on BreachForums by ShinyHunters<br>
+          <strong style="color:#e040fb">Oct 08</strong> - ACME engages incident response firm (Mandiant)<br>
+          <strong style="color:#e040fb">Oct 14</strong> - <span style="color:#ff1744">Threatened full public release</span>
+        </div>
+        <div class="ti-tag">TIMELINE</div><div class="ti-tag">INCIDENT RESPONSE</div>
+      </div>
+
+      <div class="ti-card">
+        <div class="ti-h">Indicators of Compromise (IOCs)</div>
+        <div class="ti-body" style="font-family:'JetBrains Mono',monospace;font-size:11px">
+          <strong style="color:#ffd600">C2 Infrastructure:</strong><br>
+          185.220.101.42 (Tor exit node - Netherlands)<br>
+          91.243.44.156 (Bulletproof hosting - Moldova)<br>
+          exfil-drop.onion:8443 (Exfiltration endpoint)<br><br>
+          <strong style="color:#ffd600">File Hashes (Tools):</strong><br>
+          SHA256: 3a7b9f2e8d1c4b6a5e0f7d9c2b4a6e8f1d3c5b7a9e0f2d4c6b8a0e1f3d5c7b - rclone.exe (modified)<br>
+          SHA256: 9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e - mimikatz_custom.exe<br>
+          SHA256: 2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b - procdump64.exe<br><br>
+          <strong style="color:#ffd600">Persistence:</strong><br>
+          Scheduled Task: \Microsoft\Windows\Maintenance\SysHealthCheck<br>
+          Registry: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\SysMonitor<br>
+          Service: WinDefenderUpdate (masquerading)
+        </div>
+        <div class="ti-tag">IOC</div><div class="ti-tag">C2</div><div class="ti-tag">PERSISTENCE</div>
+      </div>
+
+      <div class="ti-card">
+        <div class="ti-h">Recommended Actions</div>
+        <div class="ti-body">
+          1. Immediately patch Fortinet VPN - CVE-2026-1847<br>
+          2. Reset ALL domain credentials and service account passwords<br>
+          3. Revoke and rotate all SSL/TLS certificates and API keys<br>
+          4. Engage legal counsel for GDPR/regulatory notification requirements<br>
+          5. Notify affected customers within 72 hours (GDPR Article 33)<br>
+          6. Block identified C2 IP addresses at perimeter firewall<br>
+          7. Hunt for identified IOCs across all endpoints<br>
+          8. Preserve forensic evidence - do not wipe systems until investigation complete<br>
+          9. Engage cyber insurance carrier<br>
+          10. Prepare SEC 8-K filing for material cybersecurity incident
+        </div>
+        <div class="ti-tag">REMEDIATION</div><div class="ti-tag">COMPLIANCE</div>
+      </div>
+    </div>
+  </div>
+  <div class="f-footer">BreachForums v4 | Tor Hidden Service | 2026</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const $=id=>document.getElementById(id);
+
+/* --- CONFIG LOADING --- */
+let CFG=null;
+async function loadConfig(){
+  try{
+    const r=await fetch('config.json');
+    if(r.ok) CFG=await r.json();
+  }catch(e){}
+}
+
+function c(path,fallback){
+  if(!CFG) return fallback;
+  const parts=path.split('.');
+  let v=CFG;
+  for(const p of parts){v=v&&v[p];if(v===undefined)return fallback;}
+  return v;
+}
+
+function cfgUser(index,field,fallback){
+  const users=c('users',[]);
+  if(index<users.length&&users[index][field])return users[index][field];
+  return fallback;
+}
+
+function cfgServer(role,field,fallback){
+  const srvs=c('servers',[]);
+  const s=srvs.find(x=>x.role&&x.role.toLowerCase().includes(role.toLowerCase()));
+  if(s&&s[field])return s[field];
+  return fallback;
+}
+
+function applyConfig(root){
+  if(!CFG)return;
+  const company=c('global.company','ACME Corp');
+  const domain=c('global.domain','corp.local');
+  const domainShort=c('global.domainShort','CORP');
+  const group=c('darkweb.group','ShinyHunters');
+  const dataSize=c('darkweb.dataSize','890 GB');
+  const records=c('darkweb.records','12.4M');
+  const price=c('darkweb.price','$85,000 XMR');
+  const cve=c('darkweb.cve','CVE-2026-1847');
+  const deadline=c('darkweb.deadline','October 14, 2026');
+
+  const deadlineShort=deadline.replace(/,?\s*\d{4}$/,'').trim();
+  const recM=/^([\d.]+)\s*M$/i.exec(records);
+  const recordsFull=recM?Math.round(parseFloat(recM[1])*1e6).toLocaleString('en-US'):records;
+
+  const users=c('users',[]);
+  const ceo=users.find(u=>u.role&&/\b(ceo|pdg|president)\b|directeur g[eé]n|directrice g[eé]n|^direct(eur|rice)$/i.test(u.role));
+  const cfo=users.find(u=>u.role&&/\b(cfo|daf)\b|financ/i.test(u.role));
+  const cto=users.find(u=>u.role&&/\b(cto|dsi)\b|direct(eur|rice) (technique|informatique)/i.test(u.role));
+  const hr=users.find(u=>u.role&&/\b(hr|rh|drh)\b|ressources/i.test(u.role));
+
+  const ceoName=ceo?ceo.name:'Thomas Wright';
+  const ceoLogin=ceo?ceo.login:'t.wright';
+  const cfoName=cfo?cfo.name:'Claire Dubois';
+  const cfoLogin=cfo?cfo.login:'c.dubois';
+  const ctoName=cto?cto.name:'Raj Krishnamurthy';
+  const ctoLogin=cto?cto.login:'r.krishnamurthy';
+  const hrName=hr?hr.name:'HR Director';
+
+  const ceoSalary=ceo?ceo.salary:'892,000';
+  const cfoSalary=cfo?cfo.salary:'745,000';
+  const ctoSalary=cto?cto.salary:'698,000';
+
+  const dcHost=cfgServer('domain controller','hostname','SRV-DC01');
+  const edrName=c('global.edrName','Microsoft Defender for Endpoint');
+
+  function replaceAll(el){
+    if(!el)return;
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const nodes=[];
+    while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(n=>{
+      let t=n.textContent;
+      t=t.replace(/\bACME\b(\s+Corp(oration)?\b)?/gi,()=>company);
+      t=t.replace(/ShinyHunters/g,group);
+      t=t.replace(/890 GB/g,dataSize);
+      t=t.replace(/12\.4M/g,records);
+      t=t.replace(/12,401,832/g,recordsFull);
+      t=t.replace(/\$85,000 XMR/g,price);
+      t=t.replace(/\$85,000/g,price.replace(/ XMR| BTC| ETH/,''));
+      t=t.replace(/CVE-2026-1847/g,cve);
+      t=t.replace(/October 14, 2026/g,deadline);
+      t=t.replace(/2026-10-14/g,deadline);
+      t=t.replace(/Oct 14/g,deadlineShort||'Oct 14');
+      t=t.replace(/Thomas Wright/g,ceoName);
+      t=t.replace(/t\.wright/g,ceoLogin);
+      t=t.replace(/Claire Dubois/g,cfoName);
+      t=t.replace(/c\.dubois/g,cfoLogin);
+      t=t.replace(/Raj Krishnamurthy/g,ctoName);
+      t=t.replace(/r\.krishnamurthy/g,ctoLogin);
+      t=t.replace(/Thomas Wright \(CEO\)/g,ceoName+' (CEO)');
+      t=t.replace(/Claire Dubois \(CFO\)/g,cfoName+' (CFO)');
+      t=t.replace(/Raj Krishnamurthy \(CTO\)/g,ctoName+' (CTO)');
+      t=t.replace(/Microsoft 365 Defender/g,edrName);
+      t=t.replace(/WinDefenderUpdate/g,edrName.replace(/\s+/g,'')+'Update');
+      t=t.replace(/corp\.local/g,domain);
+      t=t.replace(/acmecorp\.com/g,company.toLowerCase().replace(/[^a-z0-9]/g,'')+'.com');
+      if(n.textContent!==t)n.textContent=t;
+    });
+  }
+
+  replaceAll(root);
+
+  const emailDomain=company.toLowerCase().replace(/[^a-z0-9]/g,'')+'.com';
+  document.querySelectorAll('.sample-box').forEach(box=>{
+    let h=box.innerHTML;
+    h=h.replace(/t\.wright@acmecorp\.com/g,ceoLogin+'@'+emailDomain);
+    h=h.replace(/c\.dubois@acmecorp\.com/g,cfoLogin+'@'+emailDomain);
+    h=h.replace(/legal@acmecorp\.com/g,'legal@'+emailDomain);
+    h=h.replace(/Thomas Wright \(CEO\)/g,ceoName+' (CEO)');
+    h=h.replace(/Claire Dubois \(CFO\)/g,cfoName+' (CFO)');
+    h=h.replace(/Raj Krishnamurthy \(CTO\)/g,ctoName+' (CTO)');
+    h=h.replace(/\$892,000/g,'$'+ceoSalary);
+    h=h.replace(/\$745,000/g,'$'+cfoSalary);
+    h=h.replace(/\$698,000/g,'$'+ctoSalary);
+    h=h.replace(/t\.wright:/g,ceoLogin+':');
+    h=h.replace(/c\.dubois:/g,cfoLogin+':');
+    h=h.replace(/r\.krishnamurthy:/g,ctoLogin+':');
+    h=h.replace(/CEO_t\.wright/g,'CEO_'+ceoLogin);
+    h=h.replace(/CFO_c\.dubois/g,'CFO_'+cfoLogin);
+    h=h.replace(/CTO_r\.krishnamurthy/g,'CTO_'+ctoLogin);
+    if(box.innerHTML!==h)box.innerHTML=h;
+  });
+}
+
+loadConfig().then(()=>applyConfig(document.body));
+
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  // AltGr reports ctrl+alt on Windows: let it through so @ and # can be typed
+  if(e.getModifierState('AltGraph'))return;
+  const k=(e.key||'').toLowerCase();
+  if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&['a','c','v','x','z'].includes(k))return;
+  if(!simStarted&&(k==='f5'||(e.ctrlKey&&k==='r')))return;
+  if(/^f\d+$/.test(k)||e.ctrlKey||e.altKey||e.metaKey||k==='meta'||k==='os')e.preventDefault();
+});
+
+let simStarted=false;
+
+function goFS(){
+  document.documentElement.requestFullscreen().catch(()=>{});
+}
+
+let wakeLock=null;
+async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+
+document.addEventListener('fullscreenchange',async()=>{
+  if(document.fullscreenElement){
+    if(navigator.keyboard&&navigator.keyboard.lock){
+      try{await navigator.keyboard.lock()}catch(e){}
+    }
+    reqWake();
+  }else{
+    if(navigator.keyboard&&navigator.keyboard.unlock) navigator.keyboard.unlock();
+    if(wakeLock){try{await wakeLock.release();wakeLock=null}catch(e){}}
+    if(simStarted) setTimeout(goFS,150);
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&simStarted&&!document.fullscreenElement) setTimeout(goFS,150);
+});
+window.addEventListener('focus',()=>{
+  if(simStarted&&!document.fullscreenElement) setTimeout(goFS,200);
+});
+// Browsers refuse fullscreen without a user gesture, so any click or key restores it
+['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{
+  if(simStarted&&!document.fullscreenElement)goFS();
+},true));
+
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.shiftKey&&(e.key==='q'||e.key==='Q')){
+    e.preventDefault();
+    simStarted=false;
+    if(document.fullscreenElement) document.exitFullscreen();
+    if(navigator.keyboard&&navigator.keyboard.unlock) navigator.keyboard.unlock();
+    return;
+  }
+});
+
+let escTimer=null;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&simStarted){
+    e.preventDefault();e.stopPropagation();
+    $('esc-popup').style.display='flex';
+    clearTimeout(escTimer);
+    escTimer=setTimeout(()=>{$('esc-popup').style.display='none'},2200);
+    if(!document.fullscreenElement)goFS();
+  }
+});
+
+function launchSim(){
+  simStarted=true;
+  $('launcher').style.display='none';
+  $('splash').style.display='flex';
+  goFS();
+}
+$('btn-go').addEventListener('click',launchSim);
+$('btn-dismiss').addEventListener('click',launchSim);
+$('win-close').addEventListener('click',launchSim);
+
+$('splash').addEventListener('click',()=>{
+  $('splash').style.display='none';
+  $('loading').style.display='flex';
+  runLoading();
+});
+
+function runLoading(){
+  const bar=$('load-bar'),log=$('load-log');
+  const steps=[
+    'Establishing Tor circuit... relay 1/3',
+    'Establishing Tor circuit... relay 2/3',
+    'Establishing Tor circuit... relay 3/3',
+    'Connected to entry guard node (Netherlands)',
+    'Negotiating end-to-end encryption...',
+    'Resolving .onion address...',
+    'Connecting to breachforumsav20icphkqdl0ttns4lrw8qcabm6p4937ztnovm1zwdi.onion',
+    'TLS handshake complete',
+    'Authenticating session...',
+    'Loading marketplace data...',
+    'Fetching leak thread #2026-41892...',
+    'Loading data samples...',
+    'Connection established - Session ID: bf4-' + Math.random().toString(36).substr(2,8)
+  ];
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i>=steps.length){
+      clearInterval(iv);
+      setTimeout(showForum,600);
+      return;
+    }
+    const p=Math.round((i+1)/steps.length*100);
+    bar.style.width=p+'%';
+    log.textContent=steps[i];
+    i++;
+  },400+Math.random()*300);
+}
+
+function showForum(){
+  $('loading').style.display='none';
+  $('forum').style.display='flex';
+  buildDataTree();
+  applyConfig($('data-tree'));
+}
+
+/* Tabs */
+document.querySelectorAll('.f-nav-item').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.f-nav-item').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.fpane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');$('p-'+t.dataset.p).classList.add('active');
+  });
+});
+
+/* Data tree */
+function buildDataTree(){
+  const tree=$('data-tree');
+  const sections={
+    'Customer Database (12.4M records)':{
+      tag:'pii',
+      files:[
+        {n:'customers_full_export.sql',s:'18.2 GB',t:'hot'},
+        {n:'customers_pii_with_ssn.csv',s:'4.7 GB',t:'pii'},
+        {n:'customer_addresses.csv',s:'2.1 GB',t:'pii'},
+        {n:'customer_payment_methods.csv',s:'1.8 GB',t:'hot'},
+        {n:'customer_login_credentials.csv',s:'890 MB',t:'hot'},
+        {n:'customer_support_tickets.sql',s:'3.4 GB',t:null},
+        {n:'loyalty_program_data.csv',s:'670 MB',t:null}
+      ]
+    },
+    'Employee Records (8,200+ employees)':{
+      tag:'pii',
+      files:[
+        {n:'employee_master_database.xlsx',s:'45 MB',t:'pii'},
+        {n:'salary_compensation_2022_2026.xlsx',s:'12 MB',t:'hot'},
+        {n:'medical_insurance_claims.csv',s:'234 MB',t:'pii'},
+        {n:'performance_reviews_all.zip',s:'89 MB',t:null},
+        {n:'background_checks.zip',s:'456 MB',t:'pii'},
+        {n:'termination_records.docx',s:'2.3 MB',t:null},
+        {n:'org_chart_confidential.pptx',s:'8.9 MB',t:null}
+      ]
+    },
+    'Financial Data':{
+      tag:'hot',
+      files:[
+        {n:'bank_statements_2022_2026.zip',s:'234 MB',t:'hot'},
+        {n:'wire_transfer_log_complete.csv',s:'45 MB',t:'hot'},
+        {n:'tax_filings_2022_2025.zip',s:'567 MB',t:null},
+        {n:'accounts_payable_receivable.xlsx',s:'23 MB',t:null},
+        {n:'budget_forecast_2027.xlsx',s:'8.9 MB',t:null},
+        {n:'investor_relations_internal.pptx',s:'34 MB',t:null},
+        {n:'project_phoenix_ma_docs.zip',s:'456 MB',t:'hot'}
+      ]
+    },
+    'Email Archives (14 GB)':{
+      tag:null,
+      files:[
+        {n:'CEO_t.wright_mailbox.pst',s:'4.2 GB',t:'hot'},
+        {n:'CFO_c.dubois_mailbox.pst',s:'3.8 GB',t:'hot'},
+        {n:'CTO_r.krishnamurthy_mailbox.pst',s:'2.9 GB',t:null},
+        {n:'Legal_Counsel_mailbox.pst',s:'2.1 GB',t:null},
+        {n:'HR_Director_mailbox.pst',s:'1.0 GB',t:'pii'}
+      ]
+    },
+    'Source Code & Proprietary':{
+      tag:'new',
+      files:[
+        {n:'main_platform_repo.tar.gz',s:'2.3 GB',t:'hot'},
+        {n:'api_keys_and_secrets.env',s:'12 KB',t:'hot'},
+        {n:'ml_algorithms_proprietary.zip',s:'890 MB',t:null},
+        {n:'mobile_app_source.tar.gz',s:'567 MB',t:null},
+        {n:'ci_cd_pipeline_configs.zip',s:'34 MB',t:null},
+        {n:'docker_compose_prod.yml',s:'8 KB',t:null}
+      ]
+    },
+    'Active Directory & Infrastructure':{
+      tag:'hot',
+      files:[
+        {n:'ntds_dit_full_dump.zip',s:'1.2 GB',t:'hot'},
+        {n:'ad_users_groups_export.csv',s:'5.6 MB',t:null},
+        {n:'gpo_policies_backup.zip',s:'23 MB',t:null},
+        {n:'firewall_rules_pfsense.conf',s:'234 KB',t:'hot'},
+        {n:'vpn_client_configs.zip',s:'1.2 MB',t:'hot'},
+        {n:'ssl_private_keys.pfx',s:'12 KB',t:'hot'},
+        {n:'network_topology.dwg',s:'8.9 MB',t:null},
+        {n:'password_vault_export.kdbx',s:'456 KB',t:'hot'}
+      ]
+    },
+    'Legal & Compliance':{
+      tag:null,
+      files:[
+        {n:'gdpr_compliance_audit_2026.pdf',s:'12 MB',t:'new'},
+        {n:'cyber_insurance_policy.pdf',s:'3.4 MB',t:'hot'},
+        {n:'pending_litigation.zip',s:'89 MB',t:null},
+        {n:'nda_signed_all_vendors.zip',s:'156 MB',t:null},
+        {n:'regulatory_correspondence.zip',s:'45 MB',t:null},
+        {n:'board_resolutions_2026.pdf',s:'12 MB',t:null}
+      ]
+    }
+  };
+
+  for(const[name,data]of Object.entries(sections)){
+    const sec=document.createElement('div');sec.className='data-section';
+    const h=document.createElement('div');h.className='data-section-h';
+    let label='<span style="color:#e040fb">'+name+'</span>';
+    if(data.tag){
+      const colors={hot:'hot',pii:'pii','new':'new'};
+      const labels={hot:'SENSITIVE',pii:'PII','new':'NEW'};
+      label+=' <span class="ftag '+colors[data.tag]+'">'+labels[data.tag]+'</span>';
+    }
+    h.innerHTML=label+'<span class="ds-chv">&#9660;</span>';
+    h.addEventListener('click',()=>sec.classList.toggle('open'));
+
+    const body=document.createElement('div');body.className='data-section-body';
+    data.files.forEach(f=>{
+      const row=document.createElement('div');row.className='data-row';
+      let html='<span class="fname">'+f.n+'</span><span class="fsize">'+f.s+'</span>';
+      if(f.t){
+        const tl={hot:'SENSITIVE',pii:'PII','new':'NEW'};
+        html+='<span class="ftag '+f.t+'">'+tl[f.t]+'</span>';
+      }
+      row.innerHTML=html;
+      body.appendChild(row);
+    });
+
+    sec.appendChild(h);sec.appendChild(body);
+    tree.appendChild(sec);
+  }
+}
+
+})();
+</script>
+</body>
+</html>

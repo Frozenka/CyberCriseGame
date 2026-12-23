@@ -1,0 +1,11 @@
+config.json
+**/config.json
+paths.local.php
+*.code-workspace
+.claude/
+.env*
+.*htpasswd
+*.pem
+*.key
+*.log
+*.bak
