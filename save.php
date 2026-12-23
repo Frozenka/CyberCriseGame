@@ -5,7 +5,7 @@ header('X-Content-Type-Options: nosniff');
 
 function fail(int $status, string $message): void {
   http_response_code($status);
-  echo json_encode(['error' => $message]);
+  echo json_encode(['error' => $message], JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -65,10 +65,10 @@ if (!$urls) {
 }
 foreach ($urls as $code) {
   if (!is_string($code) || !preg_match('/^[A-Za-z0-9_-]{3,32}$/D', $code)) {
-    fail(400, 'Code URL invalide : 3 a 32 caracteres, lettres, chiffres, - et _ uniquement');
+    fail(400, 'Code URL invalide : 3 à 32 caractères, lettres, chiffres, - et _ uniquement');
   }
 }
-if (count(array_unique($urls)) !== count($urls)) fail(400, 'Chaque scenario doit avoir un code URL different');
+if (count(array_unique($urls)) !== count($urls)) fail(400, 'Chaque scénario doit avoir un code URL différent');
 $data['urls'] = $urls;
 
 $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

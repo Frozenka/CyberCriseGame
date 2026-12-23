@@ -607,7 +607,7 @@ let CFG={
   ],
   workstations:['WS-PC001','WS-PC002','WS-PC003','WS-PC004'],
   reverseshell:{
-    attackerIP:'185.247.71.42',country:'RU',cve:'CVE-2026-21412',
+    attackerIP:'203.0.113.42',country:'RU',cve:'CVE-2026-21412',
     victimUser:'j.martin',victimPC:'WS-PC003',
     desktopFiles:['Budget_2027.xlsx','Passwords.txt','Contrat_Confidentiel.pdf']
   }
@@ -618,7 +618,7 @@ function srv(role){
   return s||{hostname:'SRV-UNKNOWN',ip:'10.0.0.99'};
 }
 function usr(i){return CFG.users[i%CFG.users.length]||{name:'User',login:'user',email:'user@local',role:'Employee',dept:'General',salary:'50,000'};}
-function vic(){return CFG.reverseshell||{attackerIP:'185.247.71.42',country:'RU',cve:'CVE-2026-21412',victimUser:'j.martin',victimPC:'WS-PC003',desktopFiles:[]};}
+function vic(){return CFG.reverseshell||{attackerIP:'203.0.113.42',country:'RU',cve:'CVE-2026-21412',victimUser:'j.martin',victimPC:'WS-PC003',desktopFiles:[]};}
 function dom(){return CFG.global.domain||'corp.local';}
 function domS(){return CFG.global.domainShort||'CORP';}
 function edr(){return CFG.global.edrName||'Microsoft Defender for Endpoint';}

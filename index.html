@@ -457,11 +457,11 @@
           </tr>
           <tr style="border-bottom:1px solid #1a2332">
             <td style="padding:5px 8px;color:#666">C2 Server</td>
-            <td style="padding:5px 8px;color:#ff1744;font-family:'JetBrains Mono',monospace;font-size:10px" id="ioc-c2">185.247.71.42:443</td>
+            <td style="padding:5px 8px;color:#ff1744;font-family:'JetBrains Mono',monospace;font-size:10px" id="ioc-c2">203.0.113.42:443</td>
           </tr>
           <tr style="border-bottom:1px solid #1a2332">
             <td style="padding:5px 8px;color:#666">Exfil endpoint</td>
-            <td style="padding:5px 8px;color:#ff1744;font-family:'JetBrains Mono',monospace;font-size:10px" id="ioc-exfil">194.36.189.72:8443</td>
+            <td style="padding:5px 8px;color:#ff1744;font-family:'JetBrains Mono',monospace;font-size:10px" id="ioc-exfil">198.51.100.72:8443</td>
           </tr>
           <tr style="border-bottom:1px solid #1a2332">
             <td style="padding:5px 8px;color:#666">CVE exploited</td>
@@ -899,7 +899,7 @@ function applyConfig(){
   if(dontEdr) dontEdr.textContent='Do NOT try to reinstall '+edrName+' - we have compromised the deployment server and any new agent will be neutralized';
 
   // IOC panel - dynamic values from config
-  const c2=cfgVal('reverseshell.attackerIP','185.247.71.42');
+  const c2=cfgVal('reverseshell.attackerIP','203.0.113.42');
   const iocC2=$('ioc-c2');if(iocC2)iocC2.textContent=c2+':443';
   const iocExfil=$('ioc-exfil');if(iocExfil)iocExfil.textContent=c2.replace(/\.\d+$/,'.'+Math.floor(Math.random()*254+1))+':8443';
 

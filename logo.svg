@@ -1,10 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
-  <title id="t">CyberCriseGame</title>
-  <!-- Tile -->
-  <rect width="512" height="512" rx="116" fill="#0b111c"/>
-  <!-- Shield, open on the right so it reads as a "C" -->
-  <path d="M376 198V146L256 100L136 146V264C136 338 186 388 256 414C305 395.800 344.400 365.840 363.400 323.500"
-        fill="none" stroke="#f4f8fc" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
-  <!-- Play: launch the exercise -->
-  <path d="M222 198V314L322 256Z" fill="#39ff14" stroke="#39ff14" stroke-width="20" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 0 256 256" role="img" aria-label="CyberCriseGame">
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="210" y2="226"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+  <g><path d="M203 53A106 106 0 1 0 203 203" fill="none" stroke="url(#g)" stroke-width="26"/><path d="M170 86A60 60 0 1 0 170 170" fill="none" stroke="url(#g)" stroke-width="26"/><circle cx="128" cy="128" r="20" fill="#f43f5e"/></g>
 </svg>

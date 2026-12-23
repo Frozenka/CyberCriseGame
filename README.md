@@ -1,247 +1,314 @@
-<p align="center"><img src="logo.svg" width="200" alt="CyberCriseGame logo"></p>
-
-<h1 align="center">CyberCriseGame (CCG)</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-dark.svg">
+    <img src="docs/img/logo-light.svg" width="520" alt="CyberCriseGame">
+  </picture>
+</h1>
 
 <p align="center">
-  <b>Francais</b> &nbsp;|&nbsp; <a href="#english">English</a>
+  <a href="#français"><b>Français</b></a> &nbsp;|&nbsp; <a href="#english"><b>English</b></a>
 </p>
 
 ---
 
-# Francais
+# Français
 
-Simulations visuelles et interactives d'exercices de crise cyber pour la formation sur site. Chaque scenario est une page HTML autonome qui passe en plein ecran verrouille, pensee pour etre projetee ou affichee sur un ecran dedie pendant un exercice de gestion de crise.
+Simulations visuelles et interactives d'exercices de crise cyber pour la formation sur site. Chaque scénario est une page HTML autonome en plein écran verrouillé, pensée pour être projetée ou affichée sur un écran dédié pendant un exercice de gestion de crise.
 
-> **Usage formation uniquement.** Tout est simule dans le navigateur : aucun fichier n'est chiffre, aucune donnee n'est collectee ni envoyee, aucun vrai malware n'est inclus. A n'utiliser que sur des ecrans et avec des participants couverts par un exercice approuve par votre organisation. Dites aux participants de ne jamais saisir de vrai mot de passe ni de contacter une adresse affichee a l'ecran.
-
-## Apercu
-
-### Ransomware LockBit 3.0
-Chaine d'attaque complete : fausse mise a jour Windows, splash "COMPROMISED", animation de chiffrement, note de rancon avec compte a rebours, chat de negociation, panneau IOC et arborescence des donnees exfiltrees.
-
-![Scenario ransomware](docs/img/ransomware.png)
-
-### Fuite de donnees sur le dark web
-Place de marche facon BreachForums affichant les donnees volees mises en vente, avec alertes de threat intelligence, details IOC, identifiants fuites et apercus d'echantillons.
-
-![Scenario dark web](docs/img/darkweb.png)
-
-### Reverse shell - PC victime
-Vue en direct d'une session reverse shell d'attaquant sur un poste compromis : execution de commandes, extraction d'identifiants (mimikatz), deplacement lateral et exfiltration.
-
-![Scenario reverse shell](docs/img/reverseshell.png)
-
-### Panne Active Directory
-Ecran de verrouillage Windows Server, tentatives de connexion echouees, BSOD, cascade de pannes de services (DNS, GPO, Exchange, SQL) et journal d'evenements.
-
-![Scenario panne AD](docs/img/adfailure.png)
-
-### Panneau d'administration
-Configuration web complete : nom de l'entreprise, utilisateurs, serveurs, nom de l'EDR, codes d'URL et tous les parametres de chaque scenario.
-
-![Panneau d'administration](docs/img/admin.png)
-
-## Fonctionnalites
-
-- **Plein ecran verrouille** - La Keyboard Lock API capture Echap, F11, la touche Windows et Alt. Tout clic ou appui restaure le plein ecran s'il est perdu
-- **Protection anti-sortie** - Bloque les touches de fonction, les raccourcis Ctrl/Alt/Windows et le clic droit en plein ecran. Ctrl+Alt+Suppr ne peut pas etre bloque par une page web
-- **Sortie animateur** - `Ctrl+Shift+Q` pour sortir proprement du plein ecran
-- **Wake Lock** - Empeche la mise en veille de l'ecran pendant l'exercice
-- **Panneau admin** - Configuration web du nom de l'entreprise, des utilisateurs, serveurs, EDR, codes d'URL et parametres de scenario
-- **URLs dynamiques** - Chaque scenario recoit un code court (ex. `/abc1`), configurable ou genere aleatoirement. Les anciens codes renvoient 404 des qu'ils changent
-- **Non indexable** - Toutes les pages portent les balises et en-tetes noindex/nofollow
-- **Autonome** - Chaque scenario est un seul fichier HTML. Seules les polices viennent de Google Fonts, avec repli sur une police systeme hors ligne
-
-## Prerequis
-
-- Serveur Linux (Ubuntu/Debian recommande)
-- nginx
-- PHP 8.x avec php-fpm
-- certbot (SSL Let's Encrypt). Le HTTPS est fortement recommande : les navigateurs desactivent le verrouillage clavier en HTTP simple
-- Un nom de domaine, avec des enregistrements DNS pour `VOTRE_DOMAINE` et `admin.VOTRE_DOMAINE` pointant vers votre serveur
+> **Usage formation uniquement.** Tout est simulé dans le navigateur : aucun fichier n'est chiffré, aucune donnée n'est collectée ni envoyée, aucun vrai malware n'est inclus. À n'utiliser que sur des écrans et avec des participants couverts par un exercice approuvé par votre organisation. Dites aux participants de ne jamais saisir de vrai mot de passe ni contacter une adresse affichée à l'écran.
 
 ## Installation rapide
 
+Sur un serveur Debian ou Ubuntu :
+
 ```bash
-git clone https://github.com/VOTRE_COMPTE/CyberCriseGame.git
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/Frozenka/CyberCriseGame.git
 cd CyberCriseGame
 sudo ./install.sh
 ```
 
-Le script demande :
-- Votre nom de domaine (ex. `exercices.example.com`)
-- Le mot de passe du panneau admin
-- Le chemin du socket PHP-FPM (detecte automatiquement)
-- S'il faut configurer le SSL avec Let's Encrypt
+Le script installe ce qui manque (nginx, PHP-FPM, certbot), demande un nom de domaine, un mot de passe admin et s'il faut activer le HTTPS, puis vérifie que tout répond.
 
-Apres installation :
-- **Panneau admin** - `https://admin.VOTRE_DOMAINE/` (login : `admin`)
-- **Scenarios** - `https://VOTRE_DOMAINE/<code>` (des codes aleatoires sont generes, modifiables dans le panneau admin)
+- **Panneau admin** : `https://admin.VOTRE_DOMAINE/` (identifiant : `admin`)
+- **Scénarios** : `https://VOTRE_DOMAINE/<code>` (codes aléatoires, visibles et modifiables dans le panneau admin)
+
+**Pour essayer sans nom de domaine**, répondez `localhost` : le panneau s'ouvre sur `http://admin.localhost/`, depuis un navigateur Chrome ou Edge de la même machine.
+
+## Prérequis
+
+- Un serveur Debian ou Ubuntu avec systemd et un accès root (testé sur Ubuntu 24.04, Debian 12 et Debian 13)
+- Les ports 80 et 443 libres et accessibles depuis Internet (pour Let's Encrypt)
+- Un nom de domaine, avec des enregistrements DNS pour `VOTRE_DOMAINE` **et** `admin.VOTRE_DOMAINE` pointant vers le serveur
+
+Le HTTPS est fortement recommandé : en HTTP simple, les navigateurs désactivent le verrouillage clavier (sauf sur `localhost`).
+
+## Scénarios
+
+### Ransomware LockBit 3.0
+Chaîne d'attaque complète : fausse mise à jour Windows, écran « COMPROMISED », animation de chiffrement, note de rançon avec compte à rebours, chat de négociation, panneau IOC et arborescence des données exfiltrées.
+
+![Scénario ransomware](docs/img/ransomware.png)
+
+### Fuite de données sur le dark web
+Place de marché façon BreachForums affichant les données volées mises en vente, avec alertes de threat intelligence, détails IOC, identifiants fuités et aperçus d'échantillons.
+
+![Scénario dark web](docs/img/darkweb.png)
+
+### Reverse shell - PC victime
+Vue en direct d'une session d'attaquant sur un poste compromis : exécution de commandes, extraction d'identifiants, déplacement latéral et exfiltration.
+
+![Scénario reverse shell](docs/img/reverseshell.png)
+
+### Panne Active Directory
+Écran de verrouillage Windows Server, tentatives de connexion échouées, BSOD, cascade de pannes de services (DNS, GPO, Exchange, SQL) et journal d'événements.
+
+![Scénario panne AD](docs/img/adfailure.png)
+
+### Panneau d'administration
+Configuration web de l'entreprise, des utilisateurs, des serveurs, des codes d'URL et de chaque scénario.
+
+![Panneau d'administration](docs/img/admin.png)
+
+## Fonctionnalités
+
+- **Plein écran verrouillé** : la Keyboard Lock API capture Échap, F11, la touche Windows et Alt. Tout clic ou appui restaure le plein écran s'il est perdu
+- **Protection anti-sortie** : bloque les touches de fonction, les raccourcis Ctrl/Alt/Windows et le clic droit. Ctrl+Alt+Suppr ne peut pas être bloqué par une page web
+- **Sortie animateur** : `Ctrl+Shift+Q` quitte proprement le plein écran
+- **Wake Lock** : empêche la mise en veille de l'écran pendant l'exercice
+- **URL dynamiques** : chaque scénario a un code court, personnalisé ou aléatoire. Un ancien code renvoie une erreur 404 dès qu'il change
+- **Non indexable** : balises et en-têtes noindex/nofollow sur toutes les pages
+- **Autonome** : un seul fichier HTML par scénario. Seules les polices viennent de Google Fonts, avec repli sur une police système hors ligne
 
 ## Configuration
 
-Tous les parametres se reglent depuis le panneau admin :
+Tout se règle depuis le panneau admin. Les changements s'appliquent au prochain chargement de page.
 
-**Parametres globaux** - nom de l'entreprise, secteur, domaine AD, plage reseau, nom de l'EDR (apparait dans le panneau IOC du ransomware, les alertes reverse shell et la note de rancon).
+| Section | Paramètres |
+|---------|------------|
+| **Global** | Entreprise, secteur, domaine AD, plage réseau, nom de l'EDR |
+| **Utilisateurs** | Nom, login, email, rôle, service, salaire |
+| **Serveurs** | Hostname, IP, rôle, OS |
+| **Ransomware** | Groupe, rançon, délai, nombre de fichiers, extension, minuteur d'exercice |
+| **Dark web** | Groupe, volume, nombre d'enregistrements, prix, CVE, date limite, catégories |
+| **Reverse shell** | IP et pays de l'attaquant, CVE, utilisateur et poste victimes, fichiers du bureau |
+| **Panne AD** | Utilisateur, nom du DC, services en panne |
+| **Codes d'URL** | Un code par scénario, plus un code qui sert un scénario au hasard |
 
-**Par scenario** - rancon : groupe, montant, delai, nombre de fichiers, minuteur d'exercice ; dark web : acteur, volume, prix, CVE, delai ; reverse shell : IP attaquant, CVE, utilisateur/poste victime, fichiers ; panne AD : utilisateur, nom du DC, services en panne.
+## Conseils d'utilisation
 
-**Utilisateurs et serveurs** - ajout/suppression avec nom, login, email, role, service, salaire (utilisateurs) et hostname, IP, role, OS (serveurs). Ils apparaissent dynamiquement dans tous les scenarios.
+- Ouvrez l'URL du scénario dans Chrome ou Edge, seuls navigateurs à capturer complètement la touche Échap
+- Cliquez sur un bouton de la fenêtre Windows pour lancer la simulation en plein écran
+- Pour un exercice court, réglez le « Timer exercice (minutes) » : il remplace le délai en heures du compte à rebours
 
-**Codes d'URL** - codes personnalises (ex. `salle1`, `demo`) ou aleatoires. Chaque scenario a son code, plus un code "aleatoire" qui sert un scenario au hasard. Changer un code invalide immediatement l'ancien.
+## Mise à jour et désinstallation
 
-## Notes de securite
+Mettre à jour (la configuration et les codes d'URL sont conservés) :
 
-- Le panneau admin n'est protege que par basic auth : utilisez un mot de passe fort et le HTTPS
-- `config.json` n'est servi qu'aux navigateurs ayant ouvert une URL de scenario valide, et ne contient jamais les codes d'URL
-- Les codes d'URL sont courts pour etre tapes vite. Ils gardent les scenarios hors de vue mais ne sont pas des mots de passe : changez-les apres chaque exercice et preferez des noms fictifs aux vraies donnees RH
-- `config.json` et `paths.local.php` sont ignores par git. Ne les commitez jamais
+```bash
+git pull && sudo ./install.sh
+```
+
+Désinstaller (supprime aussi la configuration de l'exercice) :
+
+```bash
+sudo rm -rf /var/www/ccg /var/www/ccg-acme /etc/nginx/.ccg_htpasswd
+sudo rm -f /etc/nginx/sites-enabled/ccg /etc/nginx/sites-available/ccg
+sudo systemctl reload nginx
+sudo certbot delete --cert-name VOTRE_DOMAINE   # si le HTTPS était activé
+```
+
+## Installation avancée
+
+**Sans interaction** (Ansible, cloud-init...) :
+
+```bash
+sudo CCG_DOMAIN=exercices.example.com CCG_ADMIN_PASSWORD='...' CCG_SSL=y CCG_EMAIL=vous@example.com ./install.sh
+```
+
+**Manuelle** (autre distribution ou serveur web) :
+
+1. Copiez les fichiers hors de toute racine web publique, avec la structure décrite dans `paths.php`
+2. Créez `paths.local.php` à côté de `save.php` et de `router.php` avec vos chemins (format dans `paths.php`)
+3. Dans `admin.html`, remplacez la constante `DOMAIN` par votre domaine
+4. Copiez `config.example.json` vers `config.json`, rendez-le modifiable par PHP et changez les codes d'URL d'exemple
+5. Créez deux sites : l'un pour l'admin (basic auth partout, `/api/config` traité par `save.php`, autres `.php` interdits), l'autre pour les scénarios (toutes les requêtes vers `router.php`)
+
+## Structure du projet
+
+```
+index.html           - Scénario ransomware
+cyber1.html          - Scénario dark web
+cyber2.html          - Scénario reverse shell
+cyber3.html          - Scénario panne Active Directory
+admin.html           - Panneau d'administration
+save.php             - Lecture et sauvegarde de la configuration
+router.php           - Routage des codes d'URL vers les scénarios
+paths.php            - Chemins par défaut
+config.example.json  - Exemple de configuration
+install.sh           - Script d'installation
+logo.svg             - Symbole du projet
+```
+
+## Notes de sécurité
+
+- Le panneau admin n'est protégé que par basic auth : utilisez un mot de passe fort et le HTTPS
+- `config.json` n'est servi qu'aux navigateurs ayant ouvert une URL de scénario valide, et sans les codes d'URL
+- Les codes d'URL sont courts pour être tapés vite, ce ne sont pas des mots de passe : changez-les après chaque exercice et préférez des noms fictifs aux vraies données RH
+- `config.json` et `paths.local.php` sont ignorés par git. Ne les commitez jamais
 
 ## Licence
 
-MIT - voir [LICENSE](LICENSE)
+MIT, voir [LICENSE](LICENSE).
 
 ---
 
 # English
 
-Interactive, visual cyber crisis exercise simulations for on-site training. Each scenario runs as a single self-contained HTML page with fullscreen lock, designed to be projected or displayed on a dedicated screen during tabletop exercises.
+Interactive, visual cyber crisis exercise simulations for on-site training. Each scenario is a self-contained HTML page with a fullscreen lock, designed to be projected or displayed on a dedicated screen during a crisis management exercise.
 
-> **Training use only.** Everything is simulated in the browser: no file is encrypted, no data is collected or sent, no real malware is included. Only run it on screens and with participants covered by an exercise your organization has approved, and tell participants never to type real passwords or contact any address shown on screen.
+> **Training use only.** Everything is simulated in the browser: no file is encrypted, no data is collected or sent, no real malware is included. Only use it on screens and with participants covered by an exercise your organization has approved. Tell participants never to type a real password or contact an address shown on screen.
 
-## Scenarios
+## Quick install
 
-| # | Scenario | Description |
-|---|----------|-------------|
-| 1 | **Ransomware LockBit 3.0** | Full ransomware attack chain: Windows update popup, "COMPROMISED" splash, encryption animation, ransom note with countdown timer, negotiation chat, IOC panel, file tree of exfiltrated data |
-| 2 | **Dark Web Data Leak** | BreachForums-style marketplace showing stolen company data for sale, with threat intelligence alerts, IOC details, leaked credentials, and sample data previews |
-| 3 | **Reverse Shell - Victim PC** | Live view of an attacker's reverse shell session on a compromised workstation, showing command execution, credential dumping, lateral movement, and data exfiltration |
-| 4 | **Active Directory Failure** | Windows Server lock screen with failed login attempts, BSOD, cascading service failures (DNS, Group Policy, Exchange, SQL), and event log viewer |
-
-<p align="center">
-  <img src="docs/img/ransomware.png" width="49%" alt="Ransomware scenario">
-  <img src="docs/img/darkweb.png" width="49%" alt="Dark web scenario"><br>
-  <img src="docs/img/reverseshell.png" width="49%" alt="Reverse shell scenario">
-  <img src="docs/img/adfailure.png" width="49%" alt="AD failure scenario">
-</p>
-
-## Features
-
-- **Fullscreen lock** - Keyboard Lock API captures Escape, F11, Windows key, Alt. Any click or key press restores fullscreen if it is lost
-- **Anti-exit protection** - Blocks function keys and Ctrl/Alt/Windows shortcuts while in fullscreen, plus the right-click menu. Ctrl+Alt+Del cannot be blocked by a web page
-- **Facilitator exit** - Press `Ctrl+Shift+Q` to cleanly exit fullscreen
-- **Wake Lock** - Prevents screen from going to sleep during exercises
-- **Admin panel** - Web-based configuration for company name, users, servers, EDR name, URL codes, and all scenario parameters
-- **Dynamic URLs** - Each scenario gets a short URL code (e.g. `/abc1`), configurable or randomly generated. Old codes become 404 when changed
-- **Non-indexable** - All pages include noindex/nofollow meta tags and HTTP headers
-- **Self-contained** - Each scenario is one HTML file. Only the fonts come from Google Fonts, with a system font fallback when offline
-
-## Requirements
-
-- Linux server (Ubuntu/Debian recommended)
-- nginx
-- PHP 8.x with php-fpm
-- certbot (for Let's Encrypt SSL). HTTPS is strongly recommended: browsers disable the keyboard lock on plain HTTP
-- A domain name, with DNS records for both `YOUR_DOMAIN` and `admin.YOUR_DOMAIN` pointing to your server
-
-## Quick Install
+On a Debian or Ubuntu server:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/CyberCriseGame.git
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/Frozenka/CyberCriseGame.git
 cd CyberCriseGame
 sudo ./install.sh
 ```
 
-The install script will ask for:
-- Your domain name (e.g. `exercises.example.com`)
-- Admin panel password
-- PHP-FPM socket path (auto-detected)
-- Whether to set up SSL with Let's Encrypt
+The script installs whatever is missing (nginx, PHP-FPM, certbot), asks for a domain name, an admin password and whether to enable HTTPS, then checks that everything answers.
 
-After installation:
-- **Admin panel** - `https://admin.YOUR_DOMAIN/` (login: `admin`)
-- **Scenarios** - `https://YOUR_DOMAIN/<code>` (random codes are generated, change them in the admin panel)
+- **Admin panel**: `https://admin.YOUR_DOMAIN/` (login: `admin`)
+- **Scenarios**: `https://YOUR_DOMAIN/<code>` (random codes, shown and editable in the admin panel)
 
-## Manual Install
+**To try it without a domain name**, answer `localhost`: the panel opens at `http://admin.localhost/`, from Chrome or Edge on the same machine.
 
-If you prefer to install manually:
+## Requirements
 
-1. Copy the files to your server, outside any public web root:
-   - `index.html` - Ransomware scenario
-   - `cyber1.html` - Dark web scenario
-   - `cyber2.html` - Reverse shell scenario
-   - `cyber3.html` - AD failure scenario
-   - `admin.html` - Admin panel
-   - `save.php` - Admin API backend
-   - `router.php` - URL router
-   - `paths.php` - Path configuration
+- A Debian or Ubuntu server with systemd and root access (tested on Ubuntu 24.04, Debian 12 and Debian 13)
+- Ports 80 and 443 free and reachable from the Internet (for Let's Encrypt)
+- A domain name, with DNS records for `YOUR_DOMAIN` **and** `admin.YOUR_DOMAIN` pointing to the server
 
-2. Create `paths.local.php` next to `save.php` and `router.php` with your actual server paths (see `paths.php` for the format)
+HTTPS is strongly recommended: on plain HTTP, browsers disable the keyboard lock (except on `localhost`).
 
-3. Edit `admin.html` and change the `DOMAIN` constant at the top of the `<script>` section to your domain
+## Scenarios
 
-4. Set up nginx with:
-   - One server block for the admin panel (basic auth on everything, `/api/config` handled by `save.php`, other `.php` files denied)
-   - One server block for the router (all requests go to `router.php`)
+### LockBit 3.0 ransomware
+Full attack chain: fake Windows update, "COMPROMISED" screen, encryption animation, ransom note with countdown, negotiation chat, IOC panel and file tree of exfiltrated data.
 
-5. Copy `config.example.json` to your config directory as `config.json`, make it writable by PHP, and change the example URL codes
+![Ransomware scenario](docs/img/ransomware.png)
+
+### Dark web data leak
+BreachForums-style marketplace showing the stolen data for sale, with threat intelligence alerts, IOC details, leaked credentials and sample previews.
+
+![Dark web scenario](docs/img/darkweb.png)
+
+### Reverse shell - victim PC
+Live view of an attacker session on a compromised workstation: command execution, credential dumping, lateral movement and exfiltration.
+
+![Reverse shell scenario](docs/img/reverseshell.png)
+
+### Active Directory failure
+Windows Server lock screen, failed login attempts, BSOD, cascading service failures (DNS, GPO, Exchange, SQL) and event log.
+
+![AD failure scenario](docs/img/adfailure.png)
+
+### Admin panel
+Web configuration of the company, users, servers, URL codes and every scenario. The panel itself is in French.
+
+![Admin panel](docs/img/admin.png)
+
+## Features
+
+- **Fullscreen lock**: the Keyboard Lock API captures Escape, F11, the Windows key and Alt. Any click or key press restores fullscreen if it is lost
+- **Anti-exit protection**: blocks function keys, Ctrl/Alt/Windows shortcuts and right-click. Ctrl+Alt+Del cannot be blocked by a web page
+- **Facilitator exit**: `Ctrl+Shift+Q` cleanly leaves fullscreen
+- **Wake Lock**: keeps the screen from going to sleep during the exercise
+- **Dynamic URLs**: each scenario has a short code, custom or random. An old code returns a 404 error as soon as it changes
+- **Non-indexable**: noindex/nofollow tags and headers on every page
+- **Self-contained**: a single HTML file per scenario. Only the fonts come from Google Fonts, with a system font fallback when offline
 
 ## Configuration
 
-All exercise parameters are configurable through the admin panel:
+Everything is set from the admin panel. Changes apply on the next page load.
 
-**Global settings**
-- Company name, industry, AD domain, network range
-- EDR name (appears in ransomware IOC panel, reverse shell alerts, and ransom note)
+| Section | Settings |
+|---------|----------|
+| **Global** | Company, industry, AD domain, network range, EDR name |
+| **Users** | Name, login, email, role, department, salary |
+| **Servers** | Hostname, IP, role, OS |
+| **Ransomware** | Group, ransom, deadline, file count, extension, exercise timer |
+| **Dark web** | Group, data size, record count, price, CVE, deadline, categories |
+| **Reverse shell** | Attacker IP and country, CVE, victim user and PC, desktop files |
+| **AD failure** | User, DC name, failing services |
+| **URL codes** | One code per scenario, plus one that serves a random scenario |
 
-**Per-scenario settings**
-- Ransomware: group name, ransom amount, deadline, file count, exercise timer
-- Dark web: threat actor, data size, price, CVE, deadline
-- Reverse shell: attacker IP, CVE, victim user/PC, desktop files
-- AD failure: login user, DC name, failing services
+## Usage tips
 
-**Users and servers**
-- Add/remove users with name, login, email, role, department, salary
-- Add/remove servers with hostname, IP, role, OS
-- These appear dynamically across all scenarios
+- Open the scenario URL in Chrome or Edge, the only browsers that fully capture the Escape key
+- Click a button in the Windows popup to start the simulation in fullscreen
+- For a short exercise, set "Timer exercice (minutes)": it replaces the countdown deadline in hours
 
-**URL codes**
-- Set custom codes (e.g. `salle1`, `demo`) or generate random ones
-- Each scenario has its own code, plus a "random" code that serves a random scenario
-- Changing codes instantly invalidates old ones
+## Update and uninstall
 
-## Project Structure
+Update (the configuration and URL codes are kept):
 
-```
-index.html           - Ransomware LockBit 3.0 scenario
-cyber1.html          - Dark Web Data Leak scenario
-cyber2.html          - Reverse Shell scenario
-cyber3.html          - Active Directory Failure scenario
-admin.html           - Admin configuration panel
-save.php             - PHP backend for config save/load
-router.php           - URL router for scenario access
-paths.php            - Default server paths configuration
-paths.local.php      - Local paths override (not in repo)
-config.example.json  - Example configuration file
-install.sh           - Automated installation script
-logo.svg             - Project logo
+```bash
+git pull && sudo ./install.sh
 ```
 
-## Usage Tips
+Uninstall (also deletes the exercise configuration):
 
-- Open the scenario URL on the target machine's browser in Chrome or Edge (Keyboard Lock API required for full ESC capture)
-- Click anywhere on the Windows popup to start the simulation and enter fullscreen
-- The facilitator can exit at any time with `Ctrl+Shift+Q`
-- Set the "Exercise timer (minutes)" in the admin panel to control the ransomware countdown duration for shorter exercises
-- Changes made in the admin panel apply on the next page load
+```bash
+sudo rm -rf /var/www/ccg /var/www/ccg-acme /etc/nginx/.ccg_htpasswd
+sudo rm -f /etc/nginx/sites-enabled/ccg /etc/nginx/sites-available/ccg
+sudo systemctl reload nginx
+sudo certbot delete --cert-name YOUR_DOMAIN   # if HTTPS was enabled
+```
 
-## Security Notes
+## Advanced install
 
-- The admin panel is protected by basic auth only: use a strong password and HTTPS
-- `config.json` is only served to browsers that opened a valid scenario URL, and never includes the URL codes
-- URL codes are short so they can be typed quickly. They keep scenarios out of sight but are not passwords: change them after each exercise, and prefer fictional names over real employee data
+**Unattended** (Ansible, cloud-init...):
+
+```bash
+sudo CCG_DOMAIN=exercises.example.com CCG_ADMIN_PASSWORD='...' CCG_SSL=y CCG_EMAIL=you@example.com ./install.sh
+```
+
+**Manual** (other distribution or web server):
+
+1. Copy the files outside any public web root, using the layout described in `paths.php`
+2. Create `paths.local.php` next to `save.php` and `router.php` with your paths (format in `paths.php`)
+3. In `admin.html`, replace the `DOMAIN` constant with your domain
+4. Copy `config.example.json` to `config.json`, make it writable by PHP and change the example URL codes
+5. Create two sites: one for the admin panel (basic auth on everything, `/api/config` handled by `save.php`, other `.php` files denied), one for the scenarios (all requests to `router.php`)
+
+## Project structure
+
+```
+index.html           - Ransomware scenario
+cyber1.html          - Dark web scenario
+cyber2.html          - Reverse shell scenario
+cyber3.html          - Active Directory failure scenario
+admin.html           - Admin panel
+save.php             - Configuration load and save
+router.php           - Routes URL codes to scenarios
+paths.php            - Default paths
+config.example.json  - Example configuration
+install.sh           - Installation script
+logo.svg             - Project symbol
+```
+
+## Security notes
+
+- The admin panel is only protected by basic auth: use a strong password and HTTPS
+- `config.json` is only served to browsers that opened a valid scenario URL, and without the URL codes
+- URL codes are short so they can be typed quickly, they are not passwords: change them after each exercise, and prefer fictional names over real HR data
 - `config.json` and `paths.local.php` are ignored by git. Never commit them
 
 ## License
 
-MIT - see [LICENSE](LICENSE)
+MIT, see [LICENSE](LICENSE).

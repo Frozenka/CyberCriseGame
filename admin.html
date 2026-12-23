@@ -212,15 +212,15 @@ body{
 <!-- SCENARIO LINKS -->
 <div class="section">
   <div class="section-header" onclick="toggle(this)">
-    <h2>URLs des scenarios <span class="badge badge-blue">ACCES</span></h2>
+    <h2>URLs des scénarios <span class="badge badge-blue">ACCÈS</span></h2>
     <span class="chevron">&#9660;</span>
   </div>
   <div class="section-body">
-    <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Choisissez les codes d'acces pour chaque scenario. Le domaine est defini par l'installateur.</p>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Choisissez les codes d'accès pour chaque scénario. Le domaine est défini par l'installateur.</p>
     <div id="url-fields"></div>
     <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-danger btn-sm" onclick="regenUrls()">Regenerer aleatoirement</button>
-      <span style="font-size:11px;color:var(--muted);align-self:center">Les anciennes URLs cesseront de fonctionner a la prochaine sauvegarde</span>
+      <button class="btn btn-danger btn-sm" onclick="regenUrls()">Régénérer aléatoirement</button>
+      <span style="font-size:11px;color:var(--muted);align-self:center">Les anciennes URLs cesseront de fonctionner à la prochaine sauvegarde</span>
     </div>
     <div id="url-links" style="margin-top:16px"></div>
   </div>
@@ -239,7 +239,7 @@ body{
         <input type="text" id="g-company" placeholder="ACME Corp">
       </div>
       <div class="form-group">
-        <label>Secteur d'activite</label>
+        <label>Secteur d'activité</label>
         <input type="text" id="g-industry" placeholder="Manufacturing">
       </div>
     </div>
@@ -253,7 +253,7 @@ body{
         <input type="text" id="g-domain-short" placeholder="CORP">
       </div>
       <div class="form-group">
-        <label>Plage reseau</label>
+        <label>Plage réseau</label>
         <input type="text" id="g-network" placeholder="10.0.0.0/24">
       </div>
     </div>
@@ -303,7 +303,7 @@ body{
         <tr>
           <th>Hostname</th>
           <th>IP</th>
-          <th>Role</th>
+          <th>Rôle</th>
           <th>OS</th>
           <th></th>
         </tr>
@@ -313,7 +313,7 @@ body{
     <button class="btn btn-add btn-sm" onclick="addSrvRow()">+ Ajouter un serveur</button>
     <h3 style="margin-top:20px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Postes de travail</h3>
     <div class="form-group">
-      <label>Noms des postes (separes par des virgules)</label>
+      <label>Noms des postes (séparés par des virgules)</label>
       <input type="text" id="g-workstations" placeholder="WS-PC001, WS-PC002, WS-PC003, WS-PC004">
     </div>
   </div>
@@ -322,7 +322,7 @@ body{
 <!-- SCENARIO: RANSOMWARE -->
 <div class="section">
   <div class="section-header" onclick="toggle(this)">
-    <h2>Ransomware LockBit 3.0 <span class="badge badge-red">SCENARIO 1</span></h2>
+    <h2>Ransomware LockBit 3.0 <span class="badge badge-red">SCÉNARIO 1</span></h2>
     <span class="chevron">&#9660;</span>
   </div>
   <div class="section-body">
@@ -332,17 +332,17 @@ body{
         <input type="text" id="s1-group" placeholder="LockBit 3.0">
       </div>
       <div class="form-group">
-        <label>Fichiers chiffres</label>
+        <label>Fichiers chiffrés</label>
         <input type="number" id="s1-files" placeholder="24891">
       </div>
       <div class="form-group">
-        <label>Montant rancon (BTC)</label>
+        <label>Montant rançon (BTC)</label>
         <input type="text" id="s1-ransom" placeholder="2.8 BTC">
       </div>
     </div>
     <div class="form-row three">
       <div class="form-group">
-        <label>Delai avant publication (heures)</label>
+        <label>Délai avant publication (heures)</label>
         <input type="number" id="s1-deadline" placeholder="72">
       </div>
       <div class="form-group">
@@ -350,7 +350,7 @@ body{
         <input type="number" id="s1-timer-min" placeholder="Vide = utiliser heures">
       </div>
       <div class="form-group">
-        <label>Extension fichiers chiffres</label>
+        <label>Extension fichiers chiffrés</label>
         <input type="text" id="s1-ext" placeholder=".lockbit3">
       </div>
     </div>
@@ -360,7 +360,7 @@ body{
 <!-- SCENARIO: DARK WEB -->
 <div class="section">
   <div class="section-header" onclick="toggle(this)">
-    <h2>Dark Web Data Leak <span class="badge badge-purple">SCENARIO 2</span></h2>
+    <h2>Dark Web Data Leak <span class="badge badge-purple">SCÉNARIO 2</span></h2>
     <span class="chevron">&#9660;</span>
   </div>
   <div class="section-body">
@@ -370,7 +370,7 @@ body{
         <input type="text" id="s2-group" placeholder="ShinyHunters">
       </div>
       <div class="form-group">
-        <label>Volume de donnees</label>
+        <label>Volume de données</label>
         <input type="text" id="s2-datasize" placeholder="890 GB">
       </div>
       <div class="form-group">
@@ -380,7 +380,7 @@ body{
     </div>
     <div class="form-row three">
       <div class="form-group">
-        <label>Prix demande</label>
+        <label>Prix demandé</label>
         <input type="text" id="s2-price" placeholder="$85,000 XMR">
       </div>
       <div class="form-group">
@@ -388,12 +388,12 @@ body{
         <input type="text" id="s2-deadline" placeholder="October 14, 2026">
       </div>
       <div class="form-group">
-        <label>CVE exploite</label>
+        <label>CVE exploitée</label>
         <input type="text" id="s2-cve" placeholder="CVE-2026-1847">
       </div>
     </div>
     <div class="form-group">
-      <label>Donnees leakees (categories, separees par virgule)</label>
+      <label>Données fuitées (catégories, séparées par virgule)</label>
       <input type="text" id="s2-categories" placeholder="Customer Database, Employee Records, Financial Documents, Email Archives, Source Code">
     </div>
   </div>
@@ -402,21 +402,21 @@ body{
 <!-- SCENARIO: REVERSE SHELL -->
 <div class="section">
   <div class="section-header" onclick="toggle(this)">
-    <h2>Reverse Shell - PC Victime <span class="badge badge-orange">SCENARIO 3</span></h2>
+    <h2>Reverse Shell - PC Victime <span class="badge badge-orange">SCÉNARIO 3</span></h2>
     <span class="chevron">&#9660;</span>
   </div>
   <div class="section-body">
     <div class="form-row three">
       <div class="form-group">
         <label>IP attaquant</label>
-        <input type="text" id="s3-attackerip" placeholder="185.247.71.42">
+        <input type="text" id="s3-attackerip" placeholder="203.0.113.42">
       </div>
       <div class="form-group">
         <label>Pays attaquant</label>
         <input type="text" id="s3-country" placeholder="RU">
       </div>
       <div class="form-group">
-        <label>CVE exploite</label>
+        <label>CVE exploitée</label>
         <input type="text" id="s3-cve" placeholder="CVE-2026-21412">
       </div>
     </div>
@@ -431,7 +431,7 @@ body{
       </div>
     </div>
     <div class="form-group">
-      <label>Fichiers sensibles a afficher sur le bureau (separes par virgule)</label>
+      <label>Fichiers sensibles à afficher sur le bureau (séparés par virgule)</label>
       <input type="text" id="s3-files" placeholder="Budget_2027.xlsx, Passwords.txt, Contrat_Confidentiel.pdf, RIB_Entreprise.pdf">
     </div>
   </div>
@@ -440,13 +440,13 @@ body{
 <!-- SCENARIO: AD FAILURE -->
 <div class="section">
   <div class="section-header" onclick="toggle(this)">
-    <h2>Panne Active Directory <span class="badge badge-blue">SCENARIO 4</span></h2>
+    <h2>Panne Active Directory <span class="badge badge-blue">SCÉNARIO 4</span></h2>
     <span class="chevron">&#9660;</span>
   </div>
   <div class="section-body">
     <div class="form-row">
       <div class="form-group">
-        <label>Utilisateur sur l'ecran de login</label>
+        <label>Utilisateur sur l'écran de login</label>
         <input type="text" id="s4-login-user" placeholder="admin.svc">
       </div>
       <div class="form-group">
@@ -455,7 +455,7 @@ body{
       </div>
     </div>
     <div class="form-group">
-      <label>Services affiches en erreur (separes par virgule)</label>
+      <label>Services affichés en erreur (séparés par virgule)</label>
       <input type="text" id="s4-services" placeholder="DNS, Group Policy, Netlogon, Exchange, SQL Server, Veeam, DHCP, Certificate Services">
     </div>
   </div>
@@ -468,8 +468,8 @@ body{
     <span class="chevron">&#9660;</span>
   </div>
   <div class="section-body">
-    <button class="btn btn-secondary btn-sm" onclick="showPreview()" style="margin-bottom:8px">Generer le JSON</button>
-    <div class="preview-box" id="json-preview">Cliquez sur "Generer le JSON" pour voir l'apercu</div>
+    <button class="btn btn-secondary btn-sm" onclick="showPreview()" style="margin-bottom:8px">Générer le JSON</button>
+    <div class="preview-box" id="json-preview">Cliquez sur "Générer le JSON" pour voir l'aperçu</div>
   </div>
 </div>
 
@@ -516,7 +516,7 @@ function addUserRow(u){
   const tbody=document.getElementById('user-tbody');
   const tr=document.createElement('tr');
   tr.innerHTML=`
-    <td><input type="text" value="${esc(u.name)}" placeholder="Nom Prenom"></td>
+    <td><input type="text" value="${esc(u.name)}" placeholder="Nom Prénom"></td>
     <td><input type="text" value="${esc(u.login)}" placeholder="login"></td>
     <td><input type="text" value="${esc(u.email)}" placeholder="email@domain"></td>
     <td><input type="text" value="${esc(u.role)}" placeholder="Poste"></td>
@@ -535,7 +535,7 @@ function addSrvRow(s){
   tr.innerHTML=`
     <td><input type="text" value="${esc(s.hostname)}" placeholder="SRV-XXX"></td>
     <td><input type="text" value="${esc(s.ip)}" placeholder="10.0.0.x"></td>
-    <td><input type="text" value="${esc(s.role)}" placeholder="Role"></td>
+    <td><input type="text" value="${esc(s.role)}" placeholder="Rôle"></td>
     <td><input type="text" value="${esc(s.os)}" placeholder="OS"></td>
     <td><button class="del-row" onclick="this.closest('tr').remove()">&times;</button></td>
   `;
@@ -596,7 +596,7 @@ function buildConfig(){
       categories:(v('s2-categories')||'Customer Database,Employee Records,Financial Documents,Email Archives,Source Code').split(',').map(s=>s.trim()).filter(Boolean)
     },
     reverseshell:{
-      attackerIP:v('s3-attackerip')||'185.247.71.42',
+      attackerIP:v('s3-attackerip')||'203.0.113.42',
       country:v('s3-country')||'RU',
       cve:v('s3-cve')||'CVE-2026-21412',
       victimUser:v('s3-victim-user')||'j.martin',
@@ -673,7 +673,7 @@ const URL_META={
   darkweb:{name:'Dark Web Data Leak',color:'#e040fb'},
   reverseshell:{name:'Reverse Shell - PC Victime',color:'#ff9100'},
   adfailure:{name:'Panne Active Directory',color:'#4cc2ff'},
-  random:{name:'Scenario aleatoire',color:'#39ff14'}
+  random:{name:'Scénario aléatoire',color:'#39ff14'}
 };
 
 function renderUrlFields(urls){
@@ -728,7 +728,7 @@ async function saveConfig(){
     });
     const data=await res.json();
     if(data.status==='ok'){
-      toast('Configuration sauvegardee - '+data.saved);
+      toast('Configuration sauvegardée - '+data.saved);
       if(data.urls) renderUrlFields(data.urls);
     }else{
       toast('Erreur: '+(data.error||'Unknown'));
@@ -739,14 +739,14 @@ async function saveConfig(){
 }
 
 function regenUrls(){
-  if(!confirm('Regenerer toutes les URLs aleatoirement ? Les anciennes ne fonctionneront plus.')) return;
+  if(!confirm('Régénérer toutes les URLs aléatoirement ? Les anciennes ne fonctionneront plus.')) return;
   const chars='abcdefghjkmnpqrstuvwxyz23456789';
   const gen=()=>{let s='';for(let i=0;i<4;i++)s+=chars[crypto.getRandomValues(new Uint32Array(1))[0]%chars.length];return s;};
   ['ransomware','darkweb','reverseshell','adfailure','random'].forEach(k=>{
     const inp=document.getElementById('url-'+k);
     if(inp) inp.value=gen();
   });
-  toast('URLs regenerees - cliquez Sauvegarder pour appliquer');
+  toast('URLs régénérées - cliquez Sauvegarder pour appliquer');
 }
 
 async function loadConfig(){
@@ -757,10 +757,10 @@ async function loadConfig(){
     if(cfg&&cfg.global){
       populateForm(cfg);
       renderUrlFields(cfg.urls);
-      toast('Configuration chargee');
+      toast('Configuration chargée');
     }else{
       loadDefaults();
-      toast('Aucune configuration trouvee - valeurs par defaut chargees');
+      toast('Aucune configuration trouvée - valeurs par défaut chargées');
     }
   }catch(e){
     toast('Chargement impossible ('+e.message+') - ne sauvegardez pas, rechargez la page');
