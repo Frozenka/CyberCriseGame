@@ -1,48 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <defs>
-    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.75">
-      <stop offset="0%" stop-color="#121a26"/>
-      <stop offset="100%" stop-color="#080b11"/>
-    </radialGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#5cd0ff"/>
-      <stop offset="52%" stop-color="#39ff14"/>
-      <stop offset="100%" stop-color="#5cd0ff"/>
-    </linearGradient>
-    <linearGradient id="face" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#5cd0ff" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#2bb0e6" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#39ff14" stop-opacity="0.04"/>
-    </linearGradient>
-    <linearGradient id="key" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#8affce"/>
-      <stop offset="100%" stop-color="#39ff14"/>
-    </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="3.2" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-
-  <!-- Badge -->
-  <circle cx="256" cy="256" r="250" fill="url(#bg)" stroke="#1d2a3c" stroke-width="2"/>
-  <circle cx="256" cy="256" r="232" fill="none" stroke="#5cd0ff" stroke-width="1" opacity="0.12"/>
-
-  <!-- Alert pulse arcs (crisis cue) -->
-  <path d="M150 150 A150 150 0 0 1 362 150" fill="none" stroke="#39ff14" stroke-width="2" stroke-linecap="round" opacity="0.18"/>
-  <path d="M132 168 A170 170 0 0 1 380 168" fill="none" stroke="#5cd0ff" stroke-width="1.5" stroke-linecap="round" opacity="0.1"/>
-
-  <!-- Shield -->
-  <path d="M256 70 L372 124 Q378 127 378 134 L378 268 Q378 372 262 436 Q258 438 256 438 Q254 438 250 436 Q134 372 134 268 L134 134 Q134 127 140 124 Z"
-        fill="url(#face)" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round" filter="url(#glow)"/>
-  <path d="M256 98 L354 143 L354 266 Q354 352 256 408 Q158 352 158 266 L158 143 Z"
-        fill="none" stroke="#5cd0ff" stroke-width="1" opacity="0.22"/>
-
-  <!-- Keyhole -->
-  <circle cx="256" cy="212" r="30" fill="none" stroke="url(#key)" stroke-width="10" filter="url(#glow)"/>
-  <path d="M244 236 L268 236 L274 290 L238 290 Z" fill="url(#key)" filter="url(#glow)"/>
-
-  <!-- Wordmark -->
-  <text x="256" y="356" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="78" font-weight="800" fill="#ffffff" letter-spacing="10" filter="url(#glow)">CCG</text>
-  <text x="256" y="388" text-anchor="middle" font-family="monospace" font-size="13" fill="#5cd0ff" letter-spacing="5" opacity="0.85">CYBER&#160;CRISE&#160;GAME</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">CyberCriseGame</title>
+  <!-- Tile -->
+  <rect width="512" height="512" rx="116" fill="#0b111c"/>
+  <!-- Shield, open on the right so it reads as a "C" -->
+  <path d="M376 198V146L256 100L136 146V264C136 338 186 388 256 414C305 395.800 344.400 365.840 363.400 323.500"
+        fill="none" stroke="#f4f8fc" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Play: launch the exercise -->
+  <path d="M222 198V314L322 256Z" fill="#39ff14" stroke="#39ff14" stroke-width="20" stroke-linejoin="round"/>
 </svg>
